@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SonoRack · Practicá y perfeccioná tu canto</title>
+  <meta name="description" content="SonoRack es un rack de efectos de voz gratis para Windows: afinador visual, pistas con cambio de tono y velocidad, loop A–B, grabador y efectos en tiempo real con 11 ms de latencia.">
+  <meta name="theme-color" content="#16171b">
+  <meta property="og:title" content="SonoRack · Practicá y perfeccioná tu canto">
+  <meta property="og:description" content="Afinador visual, pistas con cambio de tono y velocidad, loop A–B, grabador y efectos en tiempo real. Gratis para Windows.">
+  <meta property="og:image" content="https://javiercaliz.github.io/SonoRack/img/og.png">
+  <meta property="og:url" content="https://javiercaliz.github.io/SonoRack/">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ================================================================
+     CONFIGURACIÓN: cambiá estos tres valores y listo.
+     - github:   usuario/repositorio de GitHub donde publicás las versiones
+     - cafecito: tu usuario de cafecito.app (vacío: no se muestran los botones)
+     - exe:      nombre del archivo que subís en cada versión (Releases)
+     ================================================================ -->
+<script>
+  const SONORACK = {
+    github: "javiercaliz/SonoRack",
+    cafecito: "",          // vacío = se ocultan los botones de Cafecito
+    exe: "SonoRack.exe",
+    version: "0.1.0",
+    size: "8 MB",
+  };
+</script>
+
+<header class="topbar">
+  <a class="brand" href="#">
+    <img src="img/icon.png" alt="" width="32" height="32">
+    <span>Sono<b>Rack</b></span>
+  </a>
+  <nav>
+    <a href="#practicar">Practicar</a>
+    <a href="#efectos">Efectos</a>
+    <a href="#empezar">Cómo empezar</a>
+    <a href="#preguntas">Preguntas</a>
+    <a class="nav-cafe" data-cafecito href="https://cafecito.app/" target="_blank" rel="noopener">☕ Cafecito</a>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ============================================================ HÉROE -->
+  <section class="hero">
+    <img class="hero-logo" src="img/logo.webp" alt="SonoRack" width="1591" height="281">
+    <h1>Practicá y perfeccioná tu canto</h1>
+    <p class="lead">
+      Un rack de estudio para tu voz: ves en vivo si estás afinado, cantás sobre tus pistas en el tono
+      y la velocidad que necesitás, y te grabás para escucharte. Todo en tiempo real, sin demora.
+    </p>
+    <div class="cta">
+      <a class="btn btn-download" data-download href="https://github.com/javiercaliz/SonoRack/releases/latest/download/SonoRack.exe">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Descargar gratis para Windows
+      </a>
+      <a class="btn btn-ghost" data-github href="https://github.com/javiercaliz/SonoRack" target="_blank" rel="noopener">Ver en GitHub</a>
+    </div>
+    <p class="fine"><span data-version>v0.1.0</span> · <span data-size>8 MB</span> · Windows 10 y 11 · Sin instalación · 100 % gratis</p>
+
+    <figure class="app-shot">
+      <img src="img/app.webp" alt="La ventana de SonoRack: afinador, ecualizador, compresor y delay con estética de rack de estudio" width="1056" height="908">
+    </figure>
+  </section>
+
+  <!-- ============================================================ PRACTICAR -->
+  <section id="practicar" class="section">
+    <p class="eyebrow">Hecho para practicar</p>
+    <h2>Todo lo que necesitás para mejorar, en una sola ventana</h2>
+
+    <article class="unit">
+      <div class="unit-head"><span class="code">SR-TU1</span><h3>Afinador visual</h3><span class="led teal"></span></div>
+      <div class="unit-body split">
+        <div>
+          <p>
+            Mirá tu voz mientras cantás: la nota que estás dando, si estás <b>alto</b> o <b>bajo</b> y
+            por cuánto, y una línea con tu altura de los últimos segundos sobre los carriles de cada nota.
+          </p>
+          <ul class="ticks">
+            <li>Ves si llegás a la nota, si la sostenés o si caés al final de la frase.</li>
+            <li>La aguja marca el centro de tu vibrato, no cada temblor: lectura estable y precisa.</li>
+            <li>Se ilumina <b class="ok">AFINADO</b> cuando te mantenés justo en la nota.</li>
+            <li>No corrige tu voz: te muestra, para que aprendas vos.</li>
+          </ul>
+        </div>
+        <img class="shot" src="img/tuner.webp" alt="Afinador de SonoRack mostrando la nota SI3 y la línea de altura con vibrato" width="1016" height="137" loading="lazy">
+      </div>
+    </article>
+
+    <article class="unit">
+      <div class="unit-head"><span class="code">SR-TP1</span><h3>Tus pistas, a tu medida</h3><span class="led green"></span></div>
+      <div class="unit-body split">
+        <div>
+          <p>Cargá la canción que estás aprendiendo (MP3, WAV, FLAC, M4A, OGG) y cantá encima.</p>
+          <ul class="ticks">
+            <li><b>Tono:</b> subila o bajala hasta 6 semitonos para llevarla a tu registro, sin cambiar la velocidad.</li>
+            <li><b>Velocidad:</b> de 50 % a 150 % sin cambiar el tono, para sacar ese pasaje difícil de a poco.</li>
+            <li><b>Loop A–B:</b> marcá el fragmento que te cuesta y repetilo las veces que quieras.</li>
+          </ul>
+        </div>
+        <img class="shot" src="img/practice.webp" alt="Reproductor de pistas con tono, velocidad y loop A–B, y el grabador" width="1016" height="217" loading="lazy">
+      </div>
+    </article>
+
+    <article class="unit">
+      <div class="unit-head"><span class="code">SR-RC1</span><h3>Grabate y escuchate</h3><span class="led red"></span></div>
+      <div class="unit-body">
+        <p>
+          Escucharte grabado es la forma más rápida de mejorar. Con un clic grabás en WAV de 24 bits:
+          voz con la pista, solo tu voz, o las dos por separado para mezclarlas después.
+          Las tomas quedan en tu carpeta <code>Música\SonoRack</code>.
+        </p>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============================================================ EFECTOS -->
+  <section id="efectos" class="section">
+    <p class="eyebrow">Sonido de estudio</p>
+    <h2>Escuchate como en el escenario, en tiempo real</h2>
+    <p class="section-lead">
+      Cantar con un buen sonido en los auriculares da confianza y te ayuda a controlar la voz.
+      SonoRack procesa tu micrófono con apenas <b>11 ms</b> de demora: no hay eco que te desconcentre.
+    </p>
+
+    <div class="fx-grid">
+      <div class="fx" style="--c:#2ed6be"><b>Noise gate</b><span>Silencia el ruido de fondo cuando no cantás.</span></div>
+      <div class="fx" style="--c:#ffba28"><b>Ecualizador</b><span>Graves, medios y agudos, con corte de graves.</span></div>
+      <div class="fx" style="--c:#ff6e40"><b>Compresor</b><span>Empareja las partes suaves y las fuertes.</span></div>
+      <div class="fx" style="--c:#aade5a"><b>De-esser</b><span>Suaviza las «s» y «ch» que molestan.</span></div>
+      <div class="fx" style="--c:#fa5c7a"><b>Saturación</b><span>Calidez de válvula, con una sola perilla.</span></div>
+      <div class="fx" style="--c:#ff7ad6"><b>Doubler</b><span>Voz doble y abierta, de toma doble a chorus.</span></div>
+      <div class="fx" style="--c:#50aaff"><b>Delay</b><span>Ecos con tap tempo y ping-pong estéreo.</span></div>
+      <div class="fx" style="--c:#b078ff"><b>Reverb</b><span>De una sala chica a una catedral.</span></div>
+    </div>
+
+    <figure class="wide-shot">
+      <img src="img/effects.webp" alt="Unidades de de-esser, saturación, doubler y delay en SonoRack" width="1016" height="431" loading="lazy">
+    </figure>
+
+    <ul class="pills">
+      <li>Presets listos: Natural, Balada, Pop brillante, Rock, Radio, Eco espacial…</li>
+      <li>Guardá los tuyos y exportalos para compartir</li>
+      <li>Unidades plegables y tamaño de interfaz ajustable</li>
+    </ul>
+  </section>
+
+  <!-- ============================================================ CÓMO EMPEZAR -->
+  <section id="empezar" class="section">
+    <p class="eyebrow">En dos minutos</p>
+    <h2>Cómo empezar</h2>
+    <ol class="steps">
+      <li>
+        <span class="num">1</span>
+        <h3>Descargalo</h3>
+        <p>Es un solo archivo: no se instala. Guardalo donde quieras y abrilo con doble clic.</p>
+      </li>
+      <li>
+        <span class="num">2</span>
+        <h3>Conectá micrófono y auriculares</h3>
+        <p>Usá <b>auriculares</b>: con parlantes el micrófono capta su propio sonido y se acopla.</p>
+      </li>
+      <li>
+        <span class="num">3</span>
+        <h3>Encendé MONITOR y cantá</h3>
+        <p>Ajustá la ganancia hasta que el medidor llegue a amarillo cuando cantás fuerte. ¡Listo!</p>
+      </li>
+    </ol>
+
+    <div class="reqs">
+      <div><b>Sistema</b><span>Windows 10 u 11 (64 bits)</span></div>
+      <div><b>Micrófono</b><span>USB, de headset o con placa de audio</span></div>
+      <div><b>Auriculares</b><span>Con cable: los Bluetooth agregan demora</span></div>
+      <div><b>Drivers</b><span>Nada extra: no necesita ASIO</span></div>
+    </div>
+  </section>
+
+  <!-- ============================================================ PREGUNTAS -->
+  <section id="preguntas" class="section narrow">
+    <p class="eyebrow">Preguntas frecuentes</p>
+    <h2>Lo que suelen preguntar</h2>
+
+    <details>
+      <summary>¿Es gratis de verdad?</summary>
+      <p>Sí, completo y sin vueltas: sin versiones pagas, sin publicidad y sin cuentas. Si te sirve y querés apoyar el proyecto, podés invitarme un cafecito.</p>
+    </details>
+    <details>
+      <summary>Windows me dice «Windows protegió su PC». ¿Es seguro?</summary>
+      <p>Ese aviso aparece con los programas nuevos que todavía no tienen firma digital paga. Hacé clic en <b>Más información</b> y después en <b>Ejecutar de todos modos</b>. El código está publicado en GitHub para que cualquiera pueda revisarlo.</p>
+    </details>
+    <details>
+      <summary>¿Corrige la afinación, como un autotune?</summary>
+      <p>No, a propósito. SonoRack es para practicar: el afinador te muestra cómo estás cantando para que vos aprendas a corregirlo, sin maquillar la voz.</p>
+    </details>
+    <details>
+      <summary>¿Puedo usar otros programas mientras canto?</summary>
+      <p>Para lograr 11 ms de demora, SonoRack usa el micrófono y los auriculares en modo exclusivo mientras el MONITOR está encendido. Si necesitás que otra app los use (Discord, el navegador…), apagá MONITOR y quedan libres al instante.</p>
+    </details>
+    <details>
+      <summary>¿Dónde se guardan mis grabaciones y presets?</summary>
+      <p>Las grabaciones en <code>Música\SonoRack</code>. Tus presets y ajustes en <code>%APPDATA%\SonoRack</code>; además podés exportarlos a un archivo para hacer una copia o compartirlos.</p>
+    </details>
+    <details>
+      <summary>¿Funciona en Mac o Linux?</summary>
+      <p>Por ahora sólo en Windows 10 y 11.</p>
+    </details>
+  </section>
+
+  <!-- ============================================================ CAFECITO -->
+  <section class="support" data-cafecito-block>
+    <div class="support-card">
+      <img src="img/icon.png" alt="" width="88" height="88" loading="lazy">
+      <div>
+        <h2>SonoRack es gratis y lo va a seguir siendo</h2>
+        <p>Si te ayuda a cantar mejor, podés invitarme un cafecito. Cada aporte ayuda a sumar mejoras y mantener el proyecto vivo. ¡Gracias!</p>
+      </div>
+      <a class="btn btn-cafe" data-cafecito href="https://cafecito.app/" target="_blank" rel="noopener">☕ Invitame un Cafecito</a>
+    </div>
+  </section>
+
+  <section class="final-cta">
+    <h2>¿Listo para practicar?</h2>
+    <a class="btn btn-download" data-download href="https://github.com/javiercaliz/SonoRack/releases/latest/download/SonoRack.exe">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Descargar SonoRack
+    </a>
+    <p class="fine"><span data-version>v0.1.0</span> · Windows 10 y 11 · <a data-releases href="https://github.com/javiercaliz/SonoRack/releases">Versiones anteriores y novedades</a></p>
+  </section>
+
+</main>
+
+<footer>
+  <span>Sono<b>Rack</b> · Hecho con ♥ para quienes cantan</span>
+  <span><a data-github href="https://github.com/javiercaliz/SonoRack" target="_blank" rel="noopener">GitHub</a> · <a data-cafecito href="https://cafecito.app/" target="_blank" rel="noopener">Cafecito</a></span>
+</footer>
+
+<script>
+  // Aplica la configuración de arriba a todos los enlaces.
+  (function () {
+    const c = SONORACK;
+    const repo = "https://github.com/" + c.github;
+    const set = (sel, fn) => document.querySelectorAll(sel).forEach(fn);
+    set("[data-download]", a => a.href = repo + "/releases/latest/download/" + c.exe);
+    set("[data-github]", a => a.href = repo);
+    set("[data-releases]", a => a.href = repo + "/releases");
+    if (c.cafecito) {
+      set("[data-cafecito]", a => a.href = "https://cafecito.app/" + c.cafecito);
+    } else {
+      set("[data-cafecito], [data-cafecito-block]", el => el.remove());
+      set("footer a[data-github]", a => a.nextSibling && a.nextSibling.remove());
+    }
+    set("[data-version]", s => s.textContent = "v" + c.version);
+    set("[data-size]", s => s.textContent = c.size);
+  })();
+</script>
+</body>
+</html>

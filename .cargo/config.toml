@@ -1,0 +1,4 @@
+# El runtime de C (VCRUNTIME140.dll) va incluido dentro del .exe: SonoRack funciona en cualquier
+# Windows 10/11 sin instalar el "Visual C++ Redistributable".
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

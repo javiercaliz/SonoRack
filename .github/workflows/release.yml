@@ -1,0 +1,42 @@
+# Al subir una etiqueta vX.Y.Z, compila SonoRack en Windows y publica la versión con el .exe.
+# La landing descarga siempre .../releases/latest/download/SonoRack.exe
+name: Versión
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Pruebas
+        run: cargo test --release
+
+      - name: Compilar
+        run: cargo build --release
+
+      - name: Preparar el archivo
+        shell: pwsh
+        run: Copy-Item target\release\sonorack.exe SonoRack.exe
+
+      - name: Publicar la versión
+        uses: softprops/action-gh-release@v2
+        with:
+          name: SonoRack ${{ github.ref_name }}
+          files: SonoRack.exe
+          generate_release_notes: true
+          body: |
+            **Descargá `SonoRack.exe`** acá abajo, en *Assets*. No se instala: guardalo donde quieras y abrilo.
+
+            Windows 10 y 11 (64 bits). Usá auriculares. Si Windows muestra «Windows protegió su PC»,
+            hacé clic en *Más información* → *Ejecutar de todos modos*.
