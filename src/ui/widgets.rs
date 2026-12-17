@@ -181,16 +181,8 @@ pub fn rack_unit(
     }
 
     let face = Rect::from_min_max(pos2(le.right(), rect.top()), pos2(re.left(), rect.bottom()));
-    // frente de acero azulado con textura cepillada
+    // frente de acero azulado, liso
     gradient_v(&p, face, rgb(47, 52, 61), rgb(30, 34, 41));
-    let mut y = face.top() + 2.0;
-    let mut k = 0u32;
-    while y < face.bottom() - 1.0 {
-        let a = if k % 3 == 0 { 7 } else { 3 };
-        p.line_segment([pos2(face.left(), y), pos2(face.right(), y)], Stroke::new(1.0_f32, Color32::from_white_alpha(a)));
-        y += 2.0;
-        k += 1;
-    }
     p.line_segment([face.left_top(), face.right_top()], Stroke::new(1.0_f32, rgb(96, 104, 118)));
     p.line_segment(
         [face.left_top() + vec2(0.0, 1.0), face.right_top() + vec2(0.0, 1.0)],
