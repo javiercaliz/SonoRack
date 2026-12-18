@@ -55,18 +55,6 @@ SonoRack es **portable**: un solo `.exe` sin instalador ni dependencias (el runt
 Windows 10/11 con cualquier placa de video con OpenGL. Para desinstalarlo, borrá el `.exe` y, si querés, la
 carpeta de configuración.
 
-## Compilar
-
-Requiere Rust (https://rustup.rs) y las Build Tools de Visual Studio (C++).
-
-```powershell
-cargo build --release
-```
-
-```powershell
-cargo test --release
-```
-
 ## Latencia
 
 SonoRack usa WASAPI en modo **exclusivo** con el período mínimo del dispositivo y prioridad "Pro Audio": con
@@ -91,14 +79,3 @@ Diagnóstico por consola (salida en silencio): `cargo run --release -- --probe`.
 - `src/ui/`: la interfaz (widgets dibujados a mano estilo rack).
 - `src/params.rs`, `src/storage.rs`: parámetros, presets de fábrica y guardado.
 
-## Publicar una versión
-
-Las versiones se compilan solas en GitHub Actions (`.github/workflows/release.yml`):
-
-```powershell
-git tag v1.0.1
-git push origin v1.0.1
-```
-
-GitHub compila, corre las pruebas y publica `SonoRack.exe` en *Releases*. La landing (`landing/`) se publica
-en GitHub Pages con `.github/workflows/pages.yml` cada vez que cambia en `main`.
