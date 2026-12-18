@@ -96,8 +96,8 @@ Diagnóstico por consola (salida en silencio): `cargo run --release -- --probe`.
 Las versiones se compilan solas en GitHub Actions (`.github/workflows/release.yml`):
 
 ```powershell
-git tag v0.1.1
-git push origin v0.1.1
+git tag v1.0.1
+git push origin v1.0.1
 ```
 
 GitHub compila, corre las pruebas y publica `SonoRack.exe` en *Releases*. La landing (`landing/`) se publica

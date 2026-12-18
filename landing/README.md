@@ -11,7 +11,7 @@ const SONORACK = {
   github: "javiercaliz/SonoRack",   // usuario/repositorio de GitHub
   cafecito: "javicaliz",           // tu usuario de cafecito.app (vacío: sin botones)
   exe: "SonoRack.exe",             // nombre del archivo que subís en cada versión
-  version: "0.1.0",
+  version: "1.0.0",
   size: "8.7 MB",
 };
 ```
@@ -30,8 +30,8 @@ El botón apunta a `https://github.com/javiercaliz/SonoRack/releases/latest/down
 que GitHub redirige siempre al archivo de la **última versión**. Para publicar una nueva, subí una etiqueta:
 
 ```powershell
-git tag v0.1.1
-git push origin v0.1.1
+git tag v1.0.1
+git push origin v1.0.1
 ```
 
 El workflow `release.yml` compila y adjunta `SonoRack.exe`. Acordate de actualizar `version` acá arriba.
