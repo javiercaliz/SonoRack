@@ -3,7 +3,7 @@
 (function () {
   const EN = {
     "meta.title": "SonoRack · Practice and perfect your singing",
-    "meta.description": "SonoRack is a free vocal effects rack for Windows: visual pitch tuner, backing tracks with pitch and tempo shift, A–B loop, take recorder and real-time effects at 11 ms latency.",
+    "meta.description": "SonoRack is a free, portable vocal effects rack for Windows: reverb, delay, compressor and EQ in real time at 11 ms latency, a visual pitch tuner, backing tracks with pitch and tempo shift, and a recorder. No install.",
 
     "nav.practice": "Practice",
     "nav.effects": "Effects",
@@ -11,13 +11,20 @@
     "nav.faq": "FAQ",
 
     "hero.title": "Practice and perfect your singing",
-    "hero.lead": "A studio rack for your voice: see live whether you're in tune, sing over your tracks in the key and tempo you need, and record yourself to listen back. All in real time, with no lag.",
+    "hero.lead": "A studio rack for your voice: hear yourself with reverb, delay and compression in real time with no lag, see live whether you're in tune, and rehearse over your own tracks. A single file, no install.",
+
+    "hl.fx.t": "Real-time effects",
+    "hl.fx": "Reverb, delay, compressor, EQ and more with just 11 ms of delay: hear yourself like on stage, with no echo.",
+    "hl.tuner.t": "Visual tuner",
+    "hl.tuner": "See whether you're sharp or flat, whether you hold the note, and how your vibrato moves.",
+    "hl.port.t": "Portable",
+    "hl.port": "A single 9 MB file: no install, no account, no drivers. It even runs from a USB stick.",
     "hero.download": "Free download for Windows",
     "hero.github": "View on GitHub",
     "hero.fine": "Windows 10 &amp; 11 · No install · 100% free",
 
-    "practice.eyebrow": "Built for practice",
-    "practice.title": "Everything you need to improve, in one window",
+    "practice.eyebrow": "Practice and improve",
+    "practice.title": "Pitch, tracks and recording in one window",
 
     "tuner.title": "Visual tuner",
     "tuner.text": "Watch your voice as you sing: the note you're hitting, whether you're <b>sharp</b> or <b>flat</b> and by how much, plus a line tracing your pitch over the last few seconds across note lanes.",
@@ -35,9 +42,9 @@
     "rec.title": "Record and listen back",
     "rec.text": "Hearing yourself recorded is the fastest way to improve. One click records 24-bit WAV: voice with the track, voice only, or both as separate files to mix later. Takes are saved to your <code>Music\\SonoRack</code> folder.",
 
-    "fx.eyebrow": "Studio sound",
-    "fx.title": "Hear yourself like on stage, in real time",
-    "fx.lead": "Singing with great sound in your headphones builds confidence and helps you control your voice. SonoRack processes your mic with just <b>11 ms</b> of delay: no echo to throw you off.",
+    "fx.eyebrow": "Studio sound, zero lag",
+    "fx.title": "Sing with real-time effects",
+    "fx.lead": "Plug in your mic, put on headphones and hear yourself like in a studio or on stage. SonoRack processes your voice with just <b>11 ms</b> of delay, with no ASIO or special hardware: no echo to throw you off. Perfect for rehearsing at home, preparing for a show, or just enjoying singing.",
     "fx.gate": "Silences background noise when you're not singing.",
     "fx.eq.name": "Equalizer",
     "fx.eq": "Lows, mids and highs, with a low-cut filter.",
@@ -68,8 +75,8 @@
     "req.mic": "USB, headset, or through an audio interface",
     "req.hp.t": "Headphones",
     "req.hp": "Wired: Bluetooth adds latency",
-    "req.drv.t": "Drivers",
-    "req.drv": "Nothing extra: no ASIO needed",
+    "req.inst.t": "Install",
+    "req.inst": "None: a portable .exe, no drivers or ASIO",
 
     "faq.eyebrow": "FAQ",
     "faq.title": "Common questions",

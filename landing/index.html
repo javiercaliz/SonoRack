@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SonoRack · Practicá y perfeccioná tu canto</title>
-  <meta name="description" content="SonoRack es un rack de efectos de voz gratis para Windows: afinador visual, pistas con cambio de tono y velocidad, loop A–B, grabador y efectos en tiempo real con 11 ms de latencia.">
+  <meta name="description" content="SonoRack es un rack de efectos de voz gratis y portable para Windows: reverb, delay, compresor y EQ en tiempo real con 11 ms de latencia, afinador visual, pistas con cambio de tono y velocidad y grabador. Sin instalar.">
   <meta name="theme-color" content="#16171b">
   <meta property="og:title" content="SonoRack · Practicá y perfeccioná tu canto">
-  <meta property="og:description" content="Afinador visual, pistas con cambio de tono y velocidad, loop A–B, grabador y efectos en tiempo real. Gratis para Windows.">
+  <meta property="og:description" content="Efectos en tiempo real sin demora, afinador visual, pistas y grabador. Gratis y portable para Windows.">
   <meta property="og:image" content="https://javiercaliz.github.io/SonoRack/img/og.png">
   <meta property="og:url" content="https://javiercaliz.github.io/SonoRack/">
   <meta property="og:type" content="website">
@@ -40,8 +40,8 @@
     <span>Sono<b>Rack</b></span>
   </a>
   <nav>
-    <a href="#practicar" data-i18n="nav.practice">Practicar</a>
     <a href="#efectos" data-i18n="nav.effects">Efectos</a>
+    <a href="#practicar" data-i18n="nav.practice">Practicar</a>
     <a href="#empezar" data-i18n="nav.start">Cómo empezar</a>
     <a href="#preguntas" data-i18n="nav.faq">Preguntas</a>
     <a class="nav-cafe" data-cafecito href="https://cafecito.app/javicaliz" target="_blank" rel="noopener">☕ Cafecito</a>
@@ -82,8 +82,8 @@
     <img class="hero-logo" src="img/logo.webp" alt="SonoRack" width="1591" height="281">
     <h1 data-i18n="hero.title">Practicá y perfeccioná tu canto</h1>
     <p class="lead" data-i18n="hero.lead">
-      Un rack de estudio para tu voz: ves en vivo si estás afinado, cantás sobre tus pistas en el tono
-      y la velocidad que necesitás, y te grabás para escucharte. Todo en tiempo real, sin demora.
+      Un rack de estudio para tu voz: te escuchás con reverb, delay y compresor en tiempo real, sin demora,
+      ves en vivo si estás afinado y ensayás sobre tus pistas. Un solo archivo, sin instalar.
     </p>
     <div class="cta">
       <a class="btn btn-download" data-download href="https://github.com/javiercaliz/SonoRack/releases/latest/download/SonoRack.exe">
@@ -94,15 +94,53 @@
     </div>
     <p class="fine"><span data-version>v1.0.0</span> · <span data-size>8.7 MB</span> · <span data-i18n="hero.fine">Windows 10 y 11 · Sin instalación · 100 % gratis</span></p>
 
+    <div class="highlights">
+      <div class="hl" style="--c:#50aaff"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M12 4v16M19 4v16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="2.5" y="13" width="5" height="3.2" rx="1.2" fill="currentColor"/><rect x="9.5" y="7" width="5" height="3.2" rx="1.2" fill="currentColor"/><rect x="16.5" y="11" width="5" height="3.2" rx="1.2" fill="currentColor"/></svg><b data-i18n="hl.fx.t">Efectos en tiempo real</b><span data-i18n="hl.fx">Reverb, delay, compresor, EQ y más con apenas 11 ms de demora: te escuchás como en el escenario, sin eco.</span></div>
+      <div class="hl" style="--c:#46e2d2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17a9 9 0 0 1 18 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 17l4-7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.8" fill="currentColor"/></svg><b data-i18n="hl.tuner.t">Afinador visual</b><span data-i18n="hl.tuner">Ves si estás alto o bajo, si sostenés la nota y cómo se mueve tu vibrato.</span></div>
+      <div class="hl" style="--c:#ffb43c"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="9" width="12" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 9V3h7v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10.5 5.5h1M12.5 5.5h1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><b data-i18n="hl.port.t">Portable</b><span data-i18n="hl.port">Un solo archivo de 9 MB: sin instalar, sin cuenta y sin drivers. Funciona hasta desde un pendrive.</span></div>
+    </div>
+
     <figure class="app-shot">
       <img src="img/app.webp" data-i18n-alt="alt.app" alt="La ventana de SonoRack: afinador, ecualizador, compresor y delay con estética de rack de estudio" width="1056" height="908">
     </figure>
   </section>
 
+  <!-- ============================================================ EFECTOS -->
+  <section id="efectos" class="section">
+    <p class="eyebrow" data-i18n="fx.eyebrow">Sonido de estudio, sin demora</p>
+    <h2 data-i18n="fx.title">Cantá con efectos en tiempo real</h2>
+    <p class="section-lead" data-i18n="fx.lead">
+      Enchufá el micrófono, ponete los auriculares y escuchate como en un estudio o arriba del escenario.
+      SonoRack procesa tu voz con apenas <b>11 ms</b> de demora, sin ASIO ni placas especiales: no hay eco que
+      te desconcentre. Ideal para ensayar en casa, preparar una presentación o simplemente disfrutar cantando.
+    </p>
+
+    <div class="fx-grid">
+      <div class="fx" style="--c:#2ed6be"><b>Noise gate</b><span data-i18n="fx.gate">Silencia el ruido de fondo cuando no cantás.</span></div>
+      <div class="fx" style="--c:#ffba28"><b data-i18n="fx.eq.name">Ecualizador</b><span data-i18n="fx.eq">Graves, medios y agudos, con corte de graves.</span></div>
+      <div class="fx" style="--c:#ff6e40"><b data-i18n="fx.comp.name">Compresor</b><span data-i18n="fx.comp">Empareja las partes suaves y las fuertes.</span></div>
+      <div class="fx" style="--c:#aade5a"><b>De-esser</b><span data-i18n="fx.deess">Suaviza las «s» y «ch» que molestan.</span></div>
+      <div class="fx" style="--c:#fa5c7a"><b data-i18n="fx.sat.name">Saturación</b><span data-i18n="fx.sat">Calidez de válvula, con una sola perilla.</span></div>
+      <div class="fx" style="--c:#ff7ad6"><b>Doubler</b><span data-i18n="fx.dbl">Voz doble y abierta, de toma doble a chorus.</span></div>
+      <div class="fx" style="--c:#50aaff"><b>Delay</b><span data-i18n="fx.delay">Ecos con tap tempo y ping-pong estéreo.</span></div>
+      <div class="fx" style="--c:#b078ff"><b>Reverb</b><span data-i18n="fx.verb">De una sala chica a una catedral.</span></div>
+    </div>
+
+    <figure class="wide-shot">
+      <img src="img/effects.webp" data-i18n-alt="alt.effects" alt="Unidades de de-esser, saturación, doubler y delay en SonoRack" width="1016" height="431" loading="lazy">
+    </figure>
+
+    <ul class="pills">
+      <li data-i18n="fx.pill1">Presets listos: Natural, Balada, Pop brillante, Rock, Radio, Eco espacial…</li>
+      <li data-i18n="fx.pill2">Guardá los tuyos y exportalos para compartir</li>
+      <li data-i18n="fx.pill3">Unidades plegables y tamaño de interfaz ajustable</li>
+    </ul>
+  </section>
+
   <!-- ============================================================ PRACTICAR -->
   <section id="practicar" class="section">
-    <p class="eyebrow" data-i18n="practice.eyebrow">Hecho para practicar</p>
-    <h2 data-i18n="practice.title">Todo lo que necesitás para mejorar, en una sola ventana</h2>
+    <p class="eyebrow" data-i18n="practice.eyebrow">Para practicar y mejorar</p>
+    <h2 data-i18n="practice.title">Afinación, pistas y grabación en la misma ventana</h2>
 
     <article class="unit">
       <div class="unit-head"><span class="code">SR-TU1</span><h3 data-i18n="tuner.title">Afinador visual</h3><span class="led teal"></span></div>
@@ -150,37 +188,6 @@
     </article>
   </section>
 
-  <!-- ============================================================ EFECTOS -->
-  <section id="efectos" class="section">
-    <p class="eyebrow" data-i18n="fx.eyebrow">Sonido de estudio</p>
-    <h2 data-i18n="fx.title">Escuchate como en el escenario, en tiempo real</h2>
-    <p class="section-lead" data-i18n="fx.lead">
-      Cantar con un buen sonido en los auriculares da confianza y te ayuda a controlar la voz.
-      SonoRack procesa tu micrófono con apenas <b>11 ms</b> de demora: no hay eco que te desconcentre.
-    </p>
-
-    <div class="fx-grid">
-      <div class="fx" style="--c:#2ed6be"><b>Noise gate</b><span data-i18n="fx.gate">Silencia el ruido de fondo cuando no cantás.</span></div>
-      <div class="fx" style="--c:#ffba28"><b data-i18n="fx.eq.name">Ecualizador</b><span data-i18n="fx.eq">Graves, medios y agudos, con corte de graves.</span></div>
-      <div class="fx" style="--c:#ff6e40"><b data-i18n="fx.comp.name">Compresor</b><span data-i18n="fx.comp">Empareja las partes suaves y las fuertes.</span></div>
-      <div class="fx" style="--c:#aade5a"><b>De-esser</b><span data-i18n="fx.deess">Suaviza las «s» y «ch» que molestan.</span></div>
-      <div class="fx" style="--c:#fa5c7a"><b data-i18n="fx.sat.name">Saturación</b><span data-i18n="fx.sat">Calidez de válvula, con una sola perilla.</span></div>
-      <div class="fx" style="--c:#ff7ad6"><b>Doubler</b><span data-i18n="fx.dbl">Voz doble y abierta, de toma doble a chorus.</span></div>
-      <div class="fx" style="--c:#50aaff"><b>Delay</b><span data-i18n="fx.delay">Ecos con tap tempo y ping-pong estéreo.</span></div>
-      <div class="fx" style="--c:#b078ff"><b>Reverb</b><span data-i18n="fx.verb">De una sala chica a una catedral.</span></div>
-    </div>
-
-    <figure class="wide-shot">
-      <img src="img/effects.webp" data-i18n-alt="alt.effects" alt="Unidades de de-esser, saturación, doubler y delay en SonoRack" width="1016" height="431" loading="lazy">
-    </figure>
-
-    <ul class="pills">
-      <li data-i18n="fx.pill1">Presets listos: Natural, Balada, Pop brillante, Rock, Radio, Eco espacial…</li>
-      <li data-i18n="fx.pill2">Guardá los tuyos y exportalos para compartir</li>
-      <li data-i18n="fx.pill3">Unidades plegables y tamaño de interfaz ajustable</li>
-    </ul>
-  </section>
-
   <!-- ============================================================ CÓMO EMPEZAR -->
   <section id="empezar" class="section">
     <p class="eyebrow" data-i18n="start.eyebrow">En dos minutos</p>
@@ -207,7 +214,7 @@
       <div><b data-i18n="req.os.t">Sistema</b><span data-i18n="req.os">Windows 10 u 11 (64 bits)</span></div>
       <div><b data-i18n="req.mic.t">Micrófono</b><span data-i18n="req.mic">USB, de headset o con placa de audio</span></div>
       <div><b data-i18n="req.hp.t">Auriculares</b><span data-i18n="req.hp">Con cable: los Bluetooth agregan demora</span></div>
-      <div><b data-i18n="req.drv.t">Drivers</b><span data-i18n="req.drv">Nada extra: no necesita ASIO</span></div>
+      <div><b data-i18n="req.inst.t">Instalación</b><span data-i18n="req.inst">Ninguna: un .exe portable, sin drivers ni ASIO</span></div>
     </div>
   </section>
 

@@ -124,8 +124,23 @@ h1 {
 .fine { color: var(--faint); font-size: 14px; margin-top: 14px; }
 .fine a { color: var(--dim); }
 
+.highlights {
+  display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  max-width: 1056px; margin: 48px auto 0; text-align: left;
+}
+.hl {
+  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr; column-gap: 14px; row-gap: 4px; align-items: start;
+  padding: 18px 20px; border-radius: 10px;
+  background: linear-gradient(180deg, #262b33, #1b1e24);
+  box-shadow: 0 1px 0 #4a5260 inset, 0 0 0 1px #12151a, 0 12px 30px rgba(0, 0, 0, 0.35);
+  border-top: 2px solid var(--c);
+}
+.hl svg { grid-row: span 2; width: 30px; height: 30px; margin-top: 1px; color: var(--c); filter: drop-shadow(0 0 8px var(--c)); }
+.hl b { font-size: 17px; }
+.hl span { color: var(--dim); font-size: 15px; line-height: 1.5; }
+
 .app-shot {
-  margin: 56px auto 0; max-width: 1056px;
+  margin: 40px auto 0; max-width: 1056px;
   border-radius: 12px; overflow: hidden;
   box-shadow: 0 0 0 1px #2c313a, 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 120px rgba(70, 226, 210, 0.08);
 }
