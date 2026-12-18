@@ -1084,7 +1084,7 @@ impl App {
         // Loop A-B
         let has = self.orig.is_some();
         let pr = |x: f32, w: f32| Rect::from_min_size(pos2(bx + x, cy + 8.0), vec2(w, 22.0));
-        if pill(ui, pr(0.0, 38.0), self.loop_a.is_some(), "A", col::PLAYER, Id::new("loop_a"))
+        if pill(ui, pr(0.0, 34.0), self.loop_a.is_some(), "A", col::PLAYER, Id::new("loop_a"))
             .on_hover_text("Marca el inicio del loop en la posición actual")
             .clicked()
             && has
@@ -1095,7 +1095,7 @@ impl App {
                 self.loop_b = None;
             }
         }
-        if pill(ui, pr(44.0, 38.0), self.loop_b.is_some(), "B", col::PLAYER, Id::new("loop_b"))
+        if pill(ui, pr(40.0, 34.0), self.loop_b.is_some(), "B", col::PLAYER, Id::new("loop_b"))
             .on_hover_text("Marca el final del loop en la posición actual")
             .clicked()
             && has
@@ -1107,14 +1107,14 @@ impl App {
             }
         }
         let loop_ok = self.loop_a.is_some() && self.loop_b.is_some();
-        if pill(ui, pr(88.0, 44.0), self.loop_on && loop_ok, "LOOP", col::PLAYER, Id::new("loop_on"))
+        if pill(ui, pr(80.0, 56.0), self.loop_on && loop_ok, "LOOP", col::PLAYER, Id::new("loop_on"))
             .on_hover_text("Repetir el tramo A–B. Clic derecho: borrar las marcas")
             .clicked()
             && loop_ok
         {
             self.loop_on = !self.loop_on;
         }
-        if ui.interact(pr(88.0, 44.0), Id::new("loop_on"), Sense::click()).secondary_clicked() {
+        if ui.interact(pr(80.0, 56.0), Id::new("loop_on"), Sense::click()).secondary_clicked() {
             self.loop_a = None;
             self.loop_b = None;
             self.loop_on = false;

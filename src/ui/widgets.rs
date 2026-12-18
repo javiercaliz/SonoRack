@@ -257,34 +257,6 @@ pub fn rack_unit(
 
     let vx = face.right() - 66.0;
 
-    // Unidad plegada: ranuras y una onda grabadas en el metal, como un panel ciego.
-    if folded {
-        let cy = face.center().y;
-        let x0 = dx + 150.0;
-        let x1 = vx - 20.0;
-        let engrave = |a: Pos2, b: Pos2| {
-            p.line_segment([a, b], Stroke::new(1.2_f32, rgb(18, 20, 25)));
-            p.line_segment([a + vec2(0.0, 1.0), b + vec2(0.0, 1.0)], Stroke::new(1.0_f32, rgb(66, 73, 86)));
-        };
-        if x1 - x0 > 240.0 {
-            for dy in [-3.0, 3.0] {
-                engrave(pos2(x0, cy + dy), pos2(x0 + 58.0, cy + dy));
-                engrave(pos2(x1 - 150.0, cy + dy), pos2(x1, cy + dy));
-            }
-            let (wa, wb) = (x0 + 76.0, x1 - 168.0);
-            let pts: Vec<Pos2> = (0..=((wb - wa) / 3.0) as usize)
-                .map(|i| {
-                    let x = wa + i as f32 * 3.0;
-                    let t = (x - wa) / (wb - wa);
-                    let env = (t * PI).sin();
-                    pos2(x, cy + (x * 0.05).sin() * 3.5 * env)
-                })
-                .collect();
-            p.add(Shape::line(pts.clone(), Stroke::new(1.4_f32, rgb(18, 20, 25))));
-            p.add(Shape::line(pts.iter().map(|q| *q + vec2(0.0, 1.0)).collect(), Stroke::new(1.0_f32, rgb(62, 69, 82))));
-        }
-    }
-
     // rejillas de ventilación
     let n = ((height - 26.0) / 10.0).floor().clamp(1.0, 7.0) as usize;
     let vy0 = face.center().y - (n as f32 * 10.0) / 2.0 + 3.0;
