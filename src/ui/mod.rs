@@ -8,6 +8,7 @@ use crate::params::{factory_presets, Preset, Settings};
 use crate::recorder::{self, RecMode, Recording};
 use crate::storage::{self, AppState};
 use crate::track::{self, TrackData};
+use crate::i18n::{self, tr};
 use crate::tuner;
 use eframe::egui::{
     self, pos2, vec2, Align, Align2, Color32, FontId, Id, Layout, Mesh, Painter, Pos2, Rect, RichText, Sense, Shape,
@@ -159,6 +160,7 @@ impl App {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
         setup_style(&cc.egui_ctx);
         let st = storage::load_state();
+        i18n::set(i18n::Lang::from_code(&st.lang).unwrap_or_else(i18n::system));
         let zoom = if ZOOMS.contains(&st.zoom) { st.zoom } else { 1.0 };
         cc.egui_ctx.set_zoom_factor(zoom);
         let (ins, outs) = audio::list_devices();
@@ -254,7 +256,7 @@ impl App {
             self.stop_recording();
             self.engine = None;
             self.monitor = false;
-            self.engine_error = Some("Se perdió el dispositivo de audio. Revisá la conexión y encendé MONITOR.".into());
+            self.engine_error = Some(tr("Se perdió el dispositivo de audio. Revisá la conexión y encendé MONITOR.", "The audio device was lost. Check the connection and turn MONITOR on.").into());
         }
     }
 
@@ -267,13 +269,13 @@ impl App {
             let sr = m.sample_rate.load(Relaxed).max(1) as f32;
             let lat = (m.latency_frames.load(Relaxed) + m.in_block.load(Relaxed)) as f32 / sr * 1000.0;
             let x = m.xruns.load(Relaxed);
-            let cuts = if x > 0 { format!(" · cortes {x}") } else { String::new() };
+            let cuts = if x > 0 { format!(" · {} {x}", tr("cortes", "dropouts")) } else { String::new() };
             let desc = engine.describe();
             // En modo compartido (el dispositivo no admite exclusivo) la latencia es mayor: lo marcamos en amarillo.
-            let color = if desc.contains("Exclusivo") { col::TEAL } else { col::LED_YELLOW };
+            let color = if engine.exclusive() { col::TEAL } else { col::LED_YELLOW };
             (format!("{desc} · {:.1} kHz · ≈ {lat:.0} ms{cuts}", sr / 1000.0), color)
         } else {
-            ("Monitor apagado · usá auriculares".into(), col::TEXT_FAINT)
+            (tr("Monitor apagado · usá auriculares", "Monitor off · use headphones").into(), col::TEXT_FAINT)
         }
     }
 
@@ -281,9 +283,9 @@ impl App {
 
     fn preset_display(&self) -> String {
         match self.factory.iter().chain(self.user.iter()).find(|p| p.name == self.preset_name) {
-            Some(p) if same_fx(&p.settings, &self.settings) => p.name.clone(),
-            Some(p) => format!("{} (modificado)", p.name),
-            None => "Personalizado".into(),
+            Some(p) if same_fx(&p.settings, &self.settings) => i18n::preset_label(&p.name).to_string(),
+            Some(p) => format!("{} {}", i18n::preset_label(&p.name), tr("(modificado)", "(modified)")),
+            None => tr("Personalizado", "Custom").into(),
         }
     }
 
@@ -302,7 +304,7 @@ impl App {
             return;
         }
         if self.factory.iter().any(|p| p.name == name) {
-            name.push_str(" (mío)");
+            name.push_str(tr(" (mío)", " (mine)"));
         }
         match self.user.iter_mut().find(|p| p.name == name) {
             Some(p) => p.settings = self.settings,
@@ -323,15 +325,15 @@ impl App {
     /// Exporta el sonido actual o todos los presets del usuario a un archivo .srpreset.
     fn export_presets(&mut self, all: bool) {
         let (presets, file_name, title) = if all {
-            (self.user.clone(), "Mis presets".to_string(), "Exportar todos mis presets")
+            (self.user.clone(), tr("Mis presets", "My presets").to_string(), tr("Exportar todos mis presets", "Export all my presets"))
         } else {
             let name = self.preset_display();
-            (vec![Preset { name: name.clone(), settings: self.settings }], name, "Exportar este sonido")
+            (vec![Preset { name: name.clone(), settings: self.settings }], name, tr("Exportar este sonido", "Export this sound"))
         };
         let safe: String = file_name.chars().map(|c| if "<>:\"/\\|?*".contains(c) { '_' } else { c }).collect();
         let Some(path) = rfd::FileDialog::new()
             .set_title(title)
-            .add_filter("Preset de SonoRack", &[storage::PRESET_EXT])
+            .add_filter(tr("Preset de SonoRack", "SonoRack preset"), &[storage::PRESET_EXT])
             .set_file_name(format!("{safe}.{}", storage::PRESET_EXT))
             .save_file()
         else {
@@ -341,7 +343,7 @@ impl App {
             Ok(()) => {
                 let n = presets.len();
                 let what = if n == 1 { format!("«{}»", presets[0].name) } else { format!("{n} presets") };
-                (format!("Exportado {what}"), false, Instant::now())
+                (format!("{} {what}", tr("Exportado", "Exported")), false, Instant::now())
             }
             Err(e) => (e, true, Instant::now()),
         });
@@ -350,8 +352,8 @@ impl App {
     /// Importa presets de un archivo: se suman a "Mis presets" y se carga el primero.
     fn import_presets(&mut self) {
         let Some(path) = rfd::FileDialog::new()
-            .set_title("Importar presets")
-            .add_filter("Preset de SonoRack", &[storage::PRESET_EXT, "json"])
+            .set_title(tr("Importar presets", "Import presets"))
+            .add_filter(tr("Preset de SonoRack", "SonoRack preset"), &[storage::PRESET_EXT, "json"])
             .pick_file()
         else {
             return;
@@ -369,7 +371,7 @@ impl App {
                 }
                 storage::save_presets(&self.user);
                 let first = first.unwrap();
-                let msg = if n == 1 { format!("Importado «{}»", first.name) } else { format!("Importados {n} presets") };
+                let msg = if n == 1 { format!("{} «{}»", tr("Importado", "Imported"), first.name) } else { format!("{} {n} presets", tr("Importados", "Imported")) };
                 self.apply_preset(first);
                 self.preset_msg = Some((msg, false, Instant::now()));
             }
@@ -381,7 +383,7 @@ impl App {
 
     fn load_track(&mut self, ctx: &egui::Context) {
         let Some(path) = rfd::FileDialog::new()
-            .set_title("Elegí una pista de fondo")
+            .set_title(tr("Elegí una pista de fondo", "Choose a backing track"))
             .add_filter("Audio", &["mp3", "wav", "flac", "ogg", "m4a", "aac"])
             .pick_file()
         else {
@@ -483,7 +485,7 @@ impl App {
             return;
         }
         if self.engine.is_none() {
-            self.rec_msg = Some(("Encendé MONITOR para grabar".into(), true));
+            self.rec_msg = Some((tr("Encendé MONITOR para grabar", "Turn MONITOR on to record").into(), true));
             return;
         }
         let sr = self.shared.meters.sample_rate.load(Relaxed);
@@ -504,7 +506,7 @@ impl App {
                         .iter()
                         .filter_map(|f| f.file_name().map(|n| n.to_string_lossy().to_string()))
                         .collect();
-                    (format!("Guardado: {}", names.join(" + ")), false)
+                    (format!("{} {}", tr("Guardado:", "Saved:"), names.join(" + ")), false)
                 }
                 Err(e) => (e, true),
             });
@@ -563,6 +565,7 @@ impl App {
             p.galley(pos2(x, y), g, Color32::WHITE);
             p.text(pos2(x + w, y), Align2::LEFT_TOP, "Rack", FontId::proportional(19.0), col::TEXT);
         }
+        lang_selector(ui, pos2(f.content.right(), f.face.top() + 5.0));
         let c = f.content;
         let cy = f.face.center().y;
 
@@ -571,16 +574,16 @@ impl App {
         let mut child = ui.new_child(UiBuilder::new().max_rect(block).layout(Layout::top_down(Align::Min)));
         child.spacing_mut().item_spacing.y = 2.0;
         let mut restart = false;
-        child.label(RichText::new("ENTRADA · MICRÓFONO").size(9.5).color(col::TEXT_DIM));
+        child.label(RichText::new(tr("ENTRADA · MICRÓFONO", "INPUT · MICROPHONE")).size(9.5).color(col::TEXT_DIM));
         child.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 4.0;
             restart |= device_combo(ui, "in_dev", 176.0, &mut self.in_sel, &self.in_devices);
-            const CH: [&str; 3] = ["Canal 1", "Canal 2", "1 + 2"];
+            let ch = [tr("Canal 1", "Ch 1"), tr("Canal 2", "Ch 2"), "1 + 2"];
             egui::ComboBox::new("in_ch", "")
                 .width(60.0)
-                .selected_text(CH[self.input_channel as usize])
+                .selected_text(ch[self.input_channel as usize])
                 .show_ui(ui, |ui| {
-                    for (i, name) in CH.iter().enumerate() {
+                    for (i, name) in ch.iter().enumerate() {
                         if ui.selectable_label(self.input_channel == i as u32, *name).clicked() {
                             self.input_channel = i as u32;
                             self.shared.in_channel.store(i as u32, Relaxed);
@@ -589,10 +592,10 @@ impl App {
                     }
                 })
                 .response
-                .on_hover_text("Canal de la placa donde está conectado el micrófono");
+                .on_hover_text(tr("Canal de la placa donde está conectado el micrófono", "Interface channel the microphone is plugged into"));
         });
         child.add_space(4.0);
-        child.label(RichText::new("SALIDA · AURICULARES").size(9.5).color(col::TEXT_DIM));
+        child.label(RichText::new(tr("SALIDA · AURICULARES", "OUTPUT · HEADPHONES")).size(9.5).color(col::TEXT_DIM));
         restart |= device_combo(&mut child, "out_dev", 244.0, &mut self.out_sel, &self.out_devices);
         child.add_space(4.0);
         let (txt, color) = self.status_text();
@@ -603,7 +606,7 @@ impl App {
 
         // Ganancia de entrada
         let gx = c.left() + 300.0;
-        Knob::new(&mut self.settings.input_gain_db, -12.0, 36.0, 0.0, "GANANCIA", fmt_db)
+        Knob::new(&mut self.settings.input_gain_db, -12.0, 36.0, 0.0, tr("GANANCIA", "GAIN"), fmt_db)
             .size(46.0)
             .show(ui, pos2(gx, cy + 2.0));
 
@@ -648,15 +651,15 @@ impl App {
         let mut chosen: Option<Preset> = None;
         let display = self.preset_display();
         egui::ComboBox::new("preset", "").width(176.0).selected_text(display).show_ui(&mut child, |ui| {
-            ui.label(RichText::new("DE FÁBRICA").size(9.5).color(col::TEXT_FAINT));
+            ui.label(RichText::new(tr("DE FÁBRICA", "FACTORY")).size(9.5).color(col::TEXT_FAINT));
             for p in &self.factory {
-                if ui.selectable_label(self.preset_name == p.name, &p.name).clicked() {
+                if ui.selectable_label(self.preset_name == p.name, i18n::preset_label(&p.name)).clicked() {
                     chosen = Some(p.clone());
                 }
             }
             if !self.user.is_empty() {
                 ui.separator();
-                ui.label(RichText::new("MIS PRESETS").size(9.5).color(col::TEXT_FAINT));
+                ui.label(RichText::new(tr("MIS PRESETS", "MY PRESETS")).size(9.5).color(col::TEXT_FAINT));
                 for p in &self.user {
                     if ui.selectable_label(self.preset_name == p.name, &p.name).clicked() {
                         chosen = Some(p.clone());
@@ -665,18 +668,18 @@ impl App {
             }
         });
         if self.naming {
-            let te = child.add(egui::TextEdit::singleline(&mut self.new_name).hint_text("Nombre…").desired_width(120.0));
+            let te = child.add(egui::TextEdit::singleline(&mut self.new_name).hint_text(tr("Nombre…", "Name…")).desired_width(120.0));
             te.request_focus();
             let enter = te.lost_focus() && child.input(|i| i.key_pressed(egui::Key::Enter));
             if child.add(flat_button("OK", 50.0)).clicked() || enter {
                 self.save_preset();
             }
-            if child.add(flat_button("CANCELAR", 78.0)).clicked() || child.input(|i| i.key_pressed(egui::Key::Escape)) {
+            if child.add(flat_button(tr("CANCELAR", "CANCEL"), 78.0)).clicked() || child.input(|i| i.key_pressed(egui::Key::Escape)) {
                 self.naming = false;
                 self.new_name.clear();
             }
         } else {
-            if child.add(flat_button("GUARDAR", 78.0)).clicked() {
+            if child.add(flat_button(tr("GUARDAR", "SAVE"), 78.0)).clicked() {
                 self.naming = true;
                 self.new_name = match self.user.iter().find(|p| p.name == self.preset_name) {
                     Some(p) => p.name.clone(),
@@ -684,20 +687,20 @@ impl App {
                 };
             }
             let is_user = self.user.iter().any(|p| p.name == self.preset_name);
-            if child.add_enabled(is_user, flat_button("BORRAR", 70.0)).clicked() {
+            if child.add_enabled(is_user, flat_button(tr("BORRAR", "DELETE"), 70.0)).clicked() {
                 self.delete_preset();
             }
             let has_user = !self.user.is_empty();
             let mut export = None;
-            egui::menu::menu_custom_button(&mut child, flat_button("EXPORTAR…", 86.0), |ui| {
-                if ui.button("Este sonido…").on_hover_text("Guarda el sonido actual en un archivo para compartirlo").clicked() {
+            egui::menu::menu_custom_button(&mut child, flat_button(tr("EXPORTAR…", "EXPORT…"), 86.0), |ui| {
+                if ui.button(tr("Este sonido…", "This sound…")).on_hover_text(tr("Guarda el sonido actual en un archivo para compartirlo", "Saves the current sound to a file you can share")).clicked() {
                     export = Some(false);
                     ui.close_menu();
                 }
                 if ui
-                    .add_enabled(has_user, egui::Button::new("Todos mis presets…"))
-                    .on_hover_text("Guarda todos tus presets en un solo archivo (copia de seguridad)")
-                    .on_disabled_hover_text("Todavía no guardaste presets propios")
+                    .add_enabled(has_user, egui::Button::new(tr("Todos mis presets…", "All my presets…")))
+                    .on_hover_text(tr("Guarda todos tus presets en un solo archivo (copia de seguridad)", "Saves all your presets to a single file (backup)"))
+                    .on_disabled_hover_text(tr("Todavía no guardaste presets propios", "You haven't saved any presets yet"))
                     .clicked()
                 {
                     export = Some(true);
@@ -708,8 +711,8 @@ impl App {
                 self.export_presets(all);
             }
             if child
-                .add(flat_button("IMPORTAR", 78.0))
-                .on_hover_text("Agrega presets desde un archivo .srpreset")
+                .add(flat_button(tr("IMPORTAR", "IMPORT"), 78.0))
+                .on_hover_text(tr("Agrega presets desde un archivo .srpreset", "Adds presets from a .srpreset file"))
                 .clicked()
             {
                 self.import_presets();
@@ -736,9 +739,9 @@ impl App {
         }
         // Tamaño de la interfaz
         let zoom_r = Rect::from_min_size(pos2(f.face.right() - 66.0 - 120.0, cy - 12.0), vec2(104.0, 24.0));
-        let zt = format!("TAMAÑO {:.0}%", self.zoom * 100.0);
+        let zt = format!("{} {:.0}%", tr("TAMAÑO", "SIZE"), self.zoom * 100.0);
         let zr = pill(ui, zoom_r, self.zoom != 1.0, &zt, col::MASTER, Id::new("zoom"))
-            .on_hover_text("Cambia el tamaño de la interfaz (también con Ctrl + / Ctrl -)");
+            .on_hover_text(tr("Cambia el tamaño de la interfaz (también con Ctrl + / Ctrl -)", "Changes the interface size (also Ctrl + / Ctrl -)"));
         if zr.clicked() {
             let i = ZOOMS.iter().position(|z| (*z - self.zoom).abs() < 0.01).unwrap_or(2);
             self.zoom = ZOOMS[(i + 1) % ZOOMS.len()];
@@ -748,16 +751,16 @@ impl App {
 
     fn tuner_unit(&mut self, ui: &mut Ui) {
         let mut fd = self.folded.contains("SR-TU1");
-        let f = rack_unit(ui, 136.0, accent::TUNER, "SR-TU1", "AFINADOR", 17.0, Some((&mut self.tuner_on, "ACTIVO", "APAGADO")), Some(&mut fd));
+        let f = rack_unit(ui, 136.0, accent::TUNER, "SR-TU1", tr("AFINADOR", "TUNER"), 17.0, Some((&mut self.tuner_on, tr("ACTIVO", "ON"), tr("APAGADO", "OFF"))), Some(&mut fd));
         set_fold(&mut self.folded, "SR-TU1", fd);
         if f.folded {
             return;
         }
         let scr = Rect::from_min_max(pos2(f.content.left(), f.face.top() + 12.0), pos2(f.content.right(), f.face.bottom() - 12.0));
         let hint = if !self.tuner_on {
-            Some("Afinador apagado")
+            Some(tr("Afinador apagado", "Tuner off"))
         } else if self.engine.is_none() {
-            Some("Encendé MONITOR para usar el afinador")
+            Some(tr("Encendé MONITOR para usar el afinador", "Turn MONITOR on to use the tuner"))
         } else {
             None
         };
@@ -767,13 +770,13 @@ impl App {
     fn gate_unit(&mut self, ui: &mut Ui) {
         let mut fd = self.folded.contains("SR-NG1");
         let s = &mut self.settings;
-        let f = rack_unit(ui, UNIT_H, col::GATE, "SR-NG1", "NOISE GATE", 17.0, Some((&mut s.gate_on, "ACTIVO", "BYPASS")), Some(&mut fd));
+        let f = rack_unit(ui, UNIT_H, col::GATE, "SR-NG1", "NOISE GATE", 17.0, Some((&mut s.gate_on, tr("ACTIVO", "ON"), "BYPASS")), Some(&mut fd));
         set_fold(&mut self.folded, "SR-NG1", fd);
         if f.folded {
             return;
         }
         let (on, cy, x0) = (s.gate_on, f.face.center().y, f.content.left() + 34.0);
-        Knob::new(&mut s.gate_thresh_db, -80.0, -10.0, -50.0, "UMBRAL", fmt_db)
+        Knob::new(&mut s.gate_thresh_db, -80.0, -10.0, -50.0, tr("UMBRAL", "THRESHOLD"), fmt_db)
             .accent(col::GATE, on)
             .show(ui, pos2(x0, cy));
         Knob::new(&mut s.gate_release_ms, 10.0, 1000.0, 150.0, "RELEASE", fmt_ms)
@@ -788,14 +791,14 @@ impl App {
         p.text(
             pos2(lx + 12.0, cy - 10.0),
             Align2::LEFT_CENTER,
-            if open { "ABIERTO" } else { "CERRADO" },
+            if open { tr("ABIERTO", "OPEN") } else { tr("CERRADO", "CLOSED") },
             FontId::proportional(11.0),
             if open { col::GATE } else { col::TEXT_DIM },
         );
         p.text(
             pos2(lx - 4.0, cy + 12.0),
             Align2::LEFT_CENTER,
-            "Silencia el ruido de fondo cuando no cantás",
+            tr("Silencia el ruido de fondo cuando no cantás", "Mutes background noise when you're not singing"),
             FontId::proportional(10.0),
             col::TEXT_FAINT,
         );
@@ -804,7 +807,7 @@ impl App {
     fn eq_unit(&mut self, ui: &mut Ui) {
         let mut fd = self.folded.contains("SR-EQ3");
         let s = &mut self.settings;
-        let f = rack_unit(ui, UNIT_H, col::EQ, "SR-EQ3", "ECUALIZADOR", 17.0, Some((&mut s.eq_on, "ACTIVO", "BYPASS")), Some(&mut fd));
+        let f = rack_unit(ui, UNIT_H, col::EQ, "SR-EQ3", tr("ECUALIZADOR", "EQUALIZER"), 17.0, Some((&mut s.eq_on, tr("ACTIVO", "ON"), "BYPASS")), Some(&mut fd));
         set_fold(&mut self.folded, "SR-EQ3", fd);
         if f.folded {
             return;
@@ -819,22 +822,22 @@ impl App {
         ui.painter().text(
             pos2(pr.center().x, pr.bottom() + 12.0),
             Align2::CENTER_CENTER,
-            "corta < 80 Hz",
+            tr("corta < 80 Hz", "cuts < 80 Hz"),
             FontId::proportional(9.5),
             col::TEXT_FAINT,
         );
 
         let x0 = pr.right() + 48.0;
-        Knob::new(&mut s.eq_low_db, -12.0, 12.0, 0.0, "GRAVES", fmt_db).bipolar().accent(col::EQ, on).show(ui, pos2(x0, cy));
-        Knob::new(&mut s.eq_mid_freq, 200.0, 6000.0, 1500.0, "FREC. MEDIOS", fmt_hz)
+        Knob::new(&mut s.eq_low_db, -12.0, 12.0, 0.0, tr("GRAVES", "LOW"), fmt_db).bipolar().accent(col::EQ, on).show(ui, pos2(x0, cy));
+        Knob::new(&mut s.eq_mid_freq, 200.0, 6000.0, 1500.0, tr("FREC. MEDIOS", "MID FREQ"), fmt_hz)
             .log()
             .accent(col::EQ, on)
             .show(ui, pos2(x0 + KNOB_STEP, cy));
-        Knob::new(&mut s.eq_mid_db, -12.0, 12.0, 0.0, "MEDIOS", fmt_db)
+        Knob::new(&mut s.eq_mid_db, -12.0, 12.0, 0.0, tr("MEDIOS", "MID"), fmt_db)
             .bipolar()
             .accent(col::EQ, on)
             .show(ui, pos2(x0 + KNOB_STEP * 2.0, cy));
-        Knob::new(&mut s.eq_high_db, -12.0, 12.0, 0.0, "AGUDOS", fmt_db)
+        Knob::new(&mut s.eq_high_db, -12.0, 12.0, 0.0, tr("AGUDOS", "HIGH"), fmt_db)
             .bipolar()
             .accent(col::EQ, on)
             .show(ui, pos2(x0 + KNOB_STEP * 3.0, cy));
@@ -847,18 +850,18 @@ impl App {
     fn comp_unit(&mut self, ui: &mut Ui) {
         let mut fd = self.folded.contains("SR-CP2");
         let s = &mut self.settings;
-        let f = rack_unit(ui, UNIT_H, col::COMP, "SR-CP2", "COMPRESOR", 17.0, Some((&mut s.comp_on, "ACTIVO", "BYPASS")), Some(&mut fd));
+        let f = rack_unit(ui, UNIT_H, col::COMP, "SR-CP2", tr("COMPRESOR", "COMPRESSOR"), 17.0, Some((&mut s.comp_on, tr("ACTIVO", "ON"), "BYPASS")), Some(&mut fd));
         set_fold(&mut self.folded, "SR-CP2", fd);
         if f.folded {
             return;
         }
         let (on, cy, x0) = (s.comp_on, f.face.center().y, f.content.left() + 34.0);
         let k = |i: f32| pos2(x0 + KNOB_STEP * i, cy);
-        Knob::new(&mut s.comp_thresh_db, -50.0, 0.0, -18.0, "UMBRAL", fmt_db).accent(col::COMP, on).show(ui, k(0.0));
+        Knob::new(&mut s.comp_thresh_db, -50.0, 0.0, -18.0, tr("UMBRAL", "THRESHOLD"), fmt_db).accent(col::COMP, on).show(ui, k(0.0));
         Knob::new(&mut s.comp_ratio, 1.0, 20.0, 3.0, "RATIO", fmt_ratio).log().accent(col::COMP, on).show(ui, k(1.0));
-        Knob::new(&mut s.comp_attack_ms, 0.3, 100.0, 8.0, "ATAQUE", fmt_ms).log().accent(col::COMP, on).show(ui, k(2.0));
+        Knob::new(&mut s.comp_attack_ms, 0.3, 100.0, 8.0, tr("ATAQUE", "ATTACK"), fmt_ms).log().accent(col::COMP, on).show(ui, k(2.0));
         Knob::new(&mut s.comp_release_ms, 20.0, 1000.0, 120.0, "RELEASE", fmt_ms).log().accent(col::COMP, on).show(ui, k(3.0));
-        Knob::new(&mut s.comp_makeup_db, 0.0, 24.0, 4.0, "GANANCIA", fmt_db).accent(col::COMP, on).show(ui, k(4.0));
+        Knob::new(&mut s.comp_makeup_db, 0.0, 24.0, 4.0, tr("GANANCIA", "GAIN"), fmt_db).accent(col::COMP, on).show(ui, k(4.0));
         let mx = x0 + KNOB_STEP * 4.0 + 52.0;
         gr_block(ui.painter(), pos2(mx, cy), (f.content.right() - mx).clamp(100.0, 200.0), if on { self.gr } else { 0.0 }, col::COMP, on);
     }
@@ -866,7 +869,7 @@ impl App {
     fn deess_unit(&mut self, ui: &mut Ui) {
         let mut fd = self.folded.contains("SR-DS1");
         let s = &mut self.settings;
-        let f = rack_unit(ui, UNIT_H, accent::DEESS, "SR-DS1", "DE-ESSER", 17.0, Some((&mut s.deess_on, "ACTIVO", "BYPASS")), Some(&mut fd));
+        let f = rack_unit(ui, UNIT_H, accent::DEESS, "SR-DS1", "DE-ESSER", 17.0, Some((&mut s.deess_on, tr("ACTIVO", "ON"), "BYPASS")), Some(&mut fd));
         set_fold(&mut self.folded, "SR-DS1", fd);
         if f.folded {
             return;
@@ -874,35 +877,35 @@ impl App {
         let (on, cy, x0) = (s.deess_on, f.face.center().y, f.content.left() + 34.0);
         let k = |i: f32| pos2(x0 + KNOB_STEP * i, cy);
         let a = accent::DEESS;
-        Knob::new(&mut s.deess_freq, 3000.0, 10000.0, 6500.0, "FRECUENCIA", fmt_hz).log().accent(a, on).show(ui, k(0.0));
-        Knob::new(&mut s.deess_thresh_db, -50.0, 0.0, -30.0, "UMBRAL", fmt_db).accent(a, on).show(ui, k(1.0));
-        Knob::new(&mut s.deess_range_db, 0.0, 18.0, 8.0, "REDUCCIÓN", fmt_db_max).accent(a, on).show(ui, k(2.0));
+        Knob::new(&mut s.deess_freq, 3000.0, 10000.0, 6500.0, tr("FRECUENCIA", "FREQUENCY"), fmt_hz).log().accent(a, on).show(ui, k(0.0));
+        Knob::new(&mut s.deess_thresh_db, -50.0, 0.0, -30.0, tr("UMBRAL", "THRESHOLD"), fmt_db).accent(a, on).show(ui, k(1.0));
+        Knob::new(&mut s.deess_range_db, 0.0, 18.0, 8.0, tr("REDUCCIÓN", "RANGE"), fmt_db_max).accent(a, on).show(ui, k(2.0));
         let mx = x0 + KNOB_STEP * 2.0 + 52.0;
         let p = ui.painter();
         gr_block(p, pos2(mx, cy), (f.content.right() - mx).clamp(100.0, 200.0), if on { self.dgr } else { 0.0 }, a, on);
         let tx = mx + (f.content.right() - mx).clamp(100.0, 200.0) + 20.0;
         if tx + 120.0 < f.content.right() {
-            p.text(pos2(tx, cy), Align2::LEFT_CENTER, "Suaviza las \"s\" y \"ch\"", FontId::proportional(10.0), col::TEXT_FAINT);
+            p.text(pos2(tx, cy), Align2::LEFT_CENTER, tr("Suaviza las \"s\" y \"ch\"", "Tames harsh \"s\" and \"sh\" sounds"), FontId::proportional(10.0), col::TEXT_FAINT);
         }
     }
 
     fn sat_unit(&mut self, ui: &mut Ui) {
         let mut fd = self.folded.contains("SR-ST1");
         let s = &mut self.settings;
-        let f = rack_unit(ui, UNIT_H, accent::SAT, "SR-ST1", "SATURACIÓN", 17.0, Some((&mut s.sat_on, "ACTIVO", "BYPASS")), Some(&mut fd));
+        let f = rack_unit(ui, UNIT_H, accent::SAT, "SR-ST1", tr("SATURACIÓN", "SATURATION"), 17.0, Some((&mut s.sat_on, tr("ACTIVO", "ON"), "BYPASS")), Some(&mut fd));
         set_fold(&mut self.folded, "SR-ST1", fd);
         if f.folded {
             return;
         }
         let (on, cy, x0) = (s.sat_on, f.face.center().y, f.content.left() + 34.0);
-        Knob::new(&mut s.sat_drive, 0.0, 1.0, 0.3, "CALOR", fmt_pct).accent(accent::SAT, on).size(48.0).show(ui, pos2(x0 + 6.0, cy));
+        Knob::new(&mut s.sat_drive, 0.0, 1.0, 0.3, tr("CALOR", "WARMTH"), fmt_pct).accent(accent::SAT, on).size(48.0).show(ui, pos2(x0 + 6.0, cy));
         let sx = x0 + 70.0;
         let scr = Rect::from_min_size(pos2(sx, cy - 32.0), vec2(150.0, 64.0));
         sat_curve(ui.painter(), scr, s.sat_drive, on);
         ui.painter().text(
             pos2(scr.right() + 20.0, cy),
             Align2::LEFT_CENTER,
-            "Calidez de válvula y cinta: más presencia y cuerpo",
+            tr("Calidez de válvula y cinta: más presencia y cuerpo", "Tube and tape warmth: more presence and body"),
             FontId::proportional(10.0),
             col::TEXT_FAINT,
         );
@@ -911,7 +914,7 @@ impl App {
     fn dbl_unit(&mut self, ui: &mut Ui) {
         let mut fd = self.folded.contains("SR-DB2");
         let s = &mut self.settings;
-        let f = rack_unit(ui, UNIT_H, accent::DBL, "SR-DB2", "DOUBLER", 17.0, Some((&mut s.dbl_on, "ACTIVO", "BYPASS")), Some(&mut fd));
+        let f = rack_unit(ui, UNIT_H, accent::DBL, "SR-DB2", "DOUBLER", 17.0, Some((&mut s.dbl_on, tr("ACTIVO", "ON"), "BYPASS")), Some(&mut fd));
         set_fold(&mut self.folded, "SR-DB2", fd);
         if f.folded {
             return;
@@ -920,15 +923,15 @@ impl App {
         let k = |i: f32| pos2(x0 + KNOB_STEP * i, cy);
         let a = accent::DBL;
         Knob::new(&mut s.dbl_mix, 0.0, 1.0, 0.5, "MIX", fmt_pct).accent(a, on).show(ui, k(0.0));
-        Knob::new(&mut s.dbl_width, 0.0, 1.0, 0.8, "ANCHO", fmt_pct).accent(a, on).show(ui, k(1.0));
-        Knob::new(&mut s.dbl_motion, 0.0, 1.0, 0.3, "MOVIMIENTO", fmt_pct).accent(a, on).show(ui, k(2.0));
+        Knob::new(&mut s.dbl_width, 0.0, 1.0, 0.8, tr("ANCHO", "WIDTH"), fmt_pct).accent(a, on).show(ui, k(1.0));
+        Knob::new(&mut s.dbl_motion, 0.0, 1.0, 0.3, tr("MOVIMIENTO", "MOTION"), fmt_pct).accent(a, on).show(ui, k(2.0));
         let sx = x0 + KNOB_STEP * 2.0 + 50.0;
         let scr = Rect::from_min_size(pos2(sx, cy - 32.0), vec2(150.0, 64.0));
         stereo_display(ui.painter(), scr, s.dbl_width, s.dbl_mix, on);
         ui.painter().text(
             pos2(scr.right() + 20.0, cy),
             Align2::LEFT_CENTER,
-            "Poco movimiento: doble toma · mucho: chorus",
+            tr("Poco movimiento: doble toma · mucho: chorus", "Low motion: double-tracking · high: chorus"),
             FontId::proportional(10.0),
             col::TEXT_FAINT,
         );
@@ -937,16 +940,16 @@ impl App {
     fn delay_unit(&mut self, ui: &mut Ui) {
         let mut fd = self.folded.contains("SR-DL4");
         let s = &mut self.settings;
-        let f = rack_unit(ui, UNIT_H, col::DELAY, "SR-DL4", "DELAY", 17.0, Some((&mut s.delay_on, "ACTIVO", "BYPASS")), Some(&mut fd));
+        let f = rack_unit(ui, UNIT_H, col::DELAY, "SR-DL4", "DELAY", 17.0, Some((&mut s.delay_on, tr("ACTIVO", "ON"), "BYPASS")), Some(&mut fd));
         set_fold(&mut self.folded, "SR-DL4", fd);
         if f.folded {
             return;
         }
         let (on, cy, x0) = (s.delay_on, f.face.center().y, f.content.left() + 34.0);
         let k = |i: f32| pos2(x0 + KNOB_STEP * i, cy);
-        Knob::new(&mut s.delay_time_ms, 20.0, 1500.0, 320.0, "TIEMPO", fmt_ms).log().accent(col::DELAY, on).show(ui, k(0.0));
-        Knob::new(&mut s.delay_feedback, 0.0, 0.95, 0.3, "REPETICIONES", fmt_pct).accent(col::DELAY, on).show(ui, k(1.0));
-        Knob::new(&mut s.delay_tone_hz, 800.0, 12000.0, 4500.0, "TONO", fmt_hz).log().accent(col::DELAY, on).show(ui, k(2.0));
+        Knob::new(&mut s.delay_time_ms, 20.0, 1500.0, 320.0, tr("TIEMPO", "TIME"), fmt_ms).log().accent(col::DELAY, on).show(ui, k(0.0));
+        Knob::new(&mut s.delay_feedback, 0.0, 0.95, 0.3, tr("REPETICIONES", "FEEDBACK"), fmt_pct).accent(col::DELAY, on).show(ui, k(1.0));
+        Knob::new(&mut s.delay_tone_hz, 800.0, 12000.0, 4500.0, tr("TONO", "TONE"), fmt_hz).log().accent(col::DELAY, on).show(ui, k(2.0));
         Knob::new(&mut s.delay_mix, 0.0, 1.0, 0.25, "MIX", fmt_pct).accent(col::DELAY, on).show(ui, k(3.0));
 
         let accent = if on { col::DELAY } else { col::OFF };
@@ -979,15 +982,15 @@ impl App {
     fn reverb_unit(&mut self, ui: &mut Ui) {
         let mut fd = self.folded.contains("SR-RV7");
         let s = &mut self.settings;
-        let f = rack_unit(ui, UNIT_H, col::VERB, "SR-RV7", "REVERB", 17.0, Some((&mut s.reverb_on, "ACTIVO", "BYPASS")), Some(&mut fd));
+        let f = rack_unit(ui, UNIT_H, col::VERB, "SR-RV7", "REVERB", 17.0, Some((&mut s.reverb_on, tr("ACTIVO", "ON"), "BYPASS")), Some(&mut fd));
         set_fold(&mut self.folded, "SR-RV7", fd);
         if f.folded {
             return;
         }
         let (on, cy, x0) = (s.reverb_on, f.face.center().y, f.content.left() + 34.0);
         let k = |i: f32| pos2(x0 + KNOB_STEP * i, cy);
-        Knob::new(&mut s.reverb_size, 0.0, 1.0, 0.55, "TAMAÑO", fmt_pct).accent(col::VERB, on).show(ui, k(0.0));
-        Knob::new(&mut s.reverb_damp, 0.0, 1.0, 0.45, "OSCURIDAD", fmt_pct).accent(col::VERB, on).show(ui, k(1.0));
+        Knob::new(&mut s.reverb_size, 0.0, 1.0, 0.55, tr("TAMAÑO", "SIZE"), fmt_pct).accent(col::VERB, on).show(ui, k(0.0));
+        Knob::new(&mut s.reverb_damp, 0.0, 1.0, 0.45, tr("OSCURIDAD", "DAMPING"), fmt_pct).accent(col::VERB, on).show(ui, k(1.0));
         Knob::new(&mut s.reverb_predelay_ms, 0.0, 150.0, 20.0, "PRE-DELAY", fmt_ms).accent(col::VERB, on).show(ui, k(2.0));
         Knob::new(&mut s.reverb_mix, 0.0, 1.0, 0.25, "MIX", fmt_pct).accent(col::VERB, on).show(ui, k(3.0));
 
@@ -998,7 +1001,7 @@ impl App {
 
     fn player_unit(&mut self, ui: &mut Ui) {
         let mut fd = self.folded.contains("SR-TP1");
-        let f = rack_unit(ui, UNIT_H, col::PLAYER, "SR-TP1", "PISTA DE FONDO", 17.0, None, Some(&mut fd));
+        let f = rack_unit(ui, UNIT_H, col::PLAYER, "SR-TP1", tr("PISTA DE FONDO", "BACKING TRACK"), 17.0, None, Some(&mut fd));
         set_fold(&mut self.folded, "SR-TP1", fd);
         if f.folded {
             return;
@@ -1014,22 +1017,22 @@ impl App {
         let dim = rgb(60, 150, 96);
         let dur = self.orig.as_ref().map(|t| t.frames as f64 / t.sample_rate as f64).unwrap_or(0.0);
         let (l1, l2) = if self.track_rx.is_some() {
-            ("CARGANDO…".to_string(), String::new())
+            (tr("CARGANDO…", "LOADING…").to_string(), String::new())
         } else if let Some(orig) = &self.orig {
             let state = if self.render_rx.is_some() {
-                "PROCESANDO…"
+                tr("PROCESANDO…", "PROCESSING…")
             } else if playing && self.engine.is_none() {
-                "encendé MONITOR"
+                tr("encendé MONITOR", "turn MONITOR on")
             } else if playing {
                 "PLAY"
             } else {
-                "PAUSA"
+                tr("PAUSA", "PAUSED")
             };
             (truncate(&orig.name, 30), format!("{} / {}  {state}", mmss(self.track_secs()), mmss(dur)))
         } else if let Some(m) = &self.track_msg {
             ("ERROR".into(), truncate(m, 36))
         } else {
-            ("SIN PISTA".into(), "Cargá un MP3, WAV, FLAC…".into())
+            (tr("SIN PISTA", "NO TRACK").into(), tr("Cargá un MP3, WAV, FLAC…", "Load an MP3, WAV, FLAC…").into())
         };
         p.text(lcd.left_top() + vec2(12.0, 15.0), Align2::LEFT_CENTER, l1, FontId::monospace(13.0), green);
         p.text(lcd.left_top() + vec2(12.0, 32.0), Align2::LEFT_CENTER, l2, FontId::monospace(10.5), dim);
@@ -1069,7 +1072,7 @@ impl App {
         let bx = lcd.right() + 20.0;
         let b = |i: f32| Rect::from_min_size(pos2(bx + i * 44.0, cy - 30.0), vec2(38.0, 28.0));
         let ctx = ui.ctx().clone();
-        if transport_button(ui, b(0.0), Icon::Load, false, col::PLAYER, Id::new("t_load")).on_hover_text("Cargar pista").clicked() {
+        if transport_button(ui, b(0.0), Icon::Load, false, col::PLAYER, Id::new("t_load")).on_hover_text(tr("Cargar pista", "Load track")).clicked() {
             self.load_track(&ctx);
         }
         let icon = if playing { Icon::Pause } else { Icon::Play };
@@ -1085,7 +1088,7 @@ impl App {
         let has = self.orig.is_some();
         let pr = |x: f32, w: f32| Rect::from_min_size(pos2(bx + x, cy + 8.0), vec2(w, 22.0));
         if pill(ui, pr(0.0, 34.0), self.loop_a.is_some(), "A", col::PLAYER, Id::new("loop_a"))
-            .on_hover_text("Marca el inicio del loop en la posición actual")
+            .on_hover_text(tr("Marca el inicio del loop en la posición actual", "Sets the loop start at the current position"))
             .clicked()
             && has
         {
@@ -1096,7 +1099,7 @@ impl App {
             }
         }
         if pill(ui, pr(40.0, 34.0), self.loop_b.is_some(), "B", col::PLAYER, Id::new("loop_b"))
-            .on_hover_text("Marca el final del loop en la posición actual")
+            .on_hover_text(tr("Marca el final del loop en la posición actual", "Sets the loop end at the current position"))
             .clicked()
             && has
         {
@@ -1108,7 +1111,7 @@ impl App {
         }
         let loop_ok = self.loop_a.is_some() && self.loop_b.is_some();
         if pill(ui, pr(80.0, 56.0), self.loop_on && loop_ok, "LOOP", col::PLAYER, Id::new("loop_on"))
-            .on_hover_text("Repetir el tramo A–B. Clic derecho: borrar las marcas")
+            .on_hover_text(tr("Repetir el tramo A–B. Clic derecho: borrar las marcas", "Repeat the A–B section. Right-click: clear the marks"))
             .clicked()
             && loop_ok
         {
@@ -1123,19 +1126,19 @@ impl App {
         // Tono, velocidad y volumen
         let kx = bx + 132.0 + 40.0;
         let (old_s, old_v) = (self.semis, self.speed);
-        Knob::new(&mut self.semis, -6.0, 6.0, 0.0, "TONO", fmt_semis).bipolar().accent(col::PLAYER, true).show(ui, pos2(kx, cy));
-        Knob::new(&mut self.speed, 0.5, 1.5, 1.0, "VELOCIDAD", fmt_speed).bipolar().accent(col::PLAYER, true).show(ui, pos2(kx + 70.0, cy));
+        Knob::new(&mut self.semis, -6.0, 6.0, 0.0, tr("TONO", "PITCH"), fmt_semis).bipolar().accent(col::PLAYER, true).show(ui, pos2(kx, cy));
+        Knob::new(&mut self.speed, 0.5, 1.5, 1.0, tr("VELOCIDAD", "SPEED"), fmt_speed).bipolar().accent(col::PLAYER, true).show(ui, pos2(kx + 70.0, cy));
         if old_s != self.semis || old_v != self.speed {
             self.knob_changed = Instant::now();
         }
-        Knob::new(&mut self.track_db, -40.0, 6.0, -6.0, "VOLUMEN", fmt_db_off40)
+        Knob::new(&mut self.track_db, -40.0, 6.0, -6.0, tr("VOLUMEN", "VOLUME"), fmt_db_off40)
             .accent(col::PLAYER, true)
             .show(ui, pos2(kx + 140.0, cy));
     }
 
     fn recorder_unit(&mut self, ui: &mut Ui) {
         let mut fd = self.folded.contains("SR-RC1");
-        let f = rack_unit(ui, UNIT_H, accent::REC, "SR-RC1", "GRABADOR", 17.0, None, Some(&mut fd));
+        let f = rack_unit(ui, UNIT_H, accent::REC, "SR-RC1", tr("GRABADOR", "RECORDER"), 17.0, None, Some(&mut fd));
         set_fold(&mut self.folded, "SR-RC1", fd);
         if f.folded {
             return;
@@ -1148,12 +1151,12 @@ impl App {
         // Botón REC grande
         let br = Rect::from_center_size(pos2(c.left() + 26.0, cy - 6.0), vec2(48.0, 40.0));
         if transport_button(ui, br, Icon::Rec, recording, accent::REC, Id::new("rec"))
-            .on_hover_text("Empezar / terminar la grabación")
+            .on_hover_text(tr("Empezar / terminar la grabación", "Start / stop recording"))
             .clicked()
         {
             self.toggle_recording();
         }
-        p.text(pos2(br.center().x, cy + 26.0), Align2::CENTER_CENTER, if recording { "PARAR" } else { "REC" }, FontId::proportional(9.5), col::TEXT_DIM);
+        p.text(pos2(br.center().x, cy + 26.0), Align2::CENTER_CENTER, if recording { tr("PARAR", "STOP") } else { "REC" }, FontId::proportional(9.5), col::TEXT_DIM);
 
         // Display
         let lcd = Rect::from_min_size(pos2(c.left() + 66.0, cy - 32.0), vec2(270.0, 64.0));
@@ -1163,15 +1166,15 @@ impl App {
             let t = r.elapsed().as_secs_f64();
             let blink = (t * 2.0) as i64 % 2 == 0;
             led(&p, pos2(lcd.left() + 16.0, lcd.top() + 16.0), blink, accent::REC);
-            p.text(lcd.left_top() + vec2(28.0, 16.0), Align2::LEFT_CENTER, format!("GRABANDO  {}", mmss(t)), FontId::monospace(13.0), red);
+            p.text(lcd.left_top() + vec2(28.0, 16.0), Align2::LEFT_CENTER, format!("{}  {}", tr("GRABANDO", "RECORDING"), mmss(t)), FontId::monospace(13.0), red);
             let name = r.files.first().and_then(|f| f.file_name()).map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
             p.text(lcd.left_top() + vec2(12.0, 36.0), Align2::LEFT_CENTER, truncate(&name, 38), FontId::monospace(10.0), rgb(170, 90, 90));
             let dropped = self.shared.rec.dropped.load(Relaxed);
             if dropped > 0 {
-                p.text(lcd.left_top() + vec2(12.0, 51.0), Align2::LEFT_CENTER, format!("se perdieron {dropped} bloques"), FontId::monospace(9.0), col::LED_YELLOW);
+                p.text(lcd.left_top() + vec2(12.0, 51.0), Align2::LEFT_CENTER, format!("{} {dropped}", tr("bloques perdidos:", "dropped blocks:")), FontId::monospace(9.0), col::LED_YELLOW);
             }
         } else {
-            let (txt, err) = self.rec_msg.clone().unwrap_or(("Listo para grabar".into(), false));
+            let (txt, err) = self.rec_msg.clone().unwrap_or((tr("Listo para grabar", "Ready to record").into(), false));
             p.text(lcd.left_top() + vec2(12.0, 16.0), Align2::LEFT_CENTER, "STANDBY", FontId::monospace(13.0), rgb(150, 70, 70));
             let lines = wrap(&txt, 38);
             for (i, l) in lines.iter().take(2).enumerate() {
@@ -1187,13 +1190,13 @@ impl App {
 
         // Modo de grabación (se elige antes de grabar)
         let mx = lcd.right() + 20.0;
-        let modes = [(RecMode::Mix, "VOZ + PISTA"), (RecMode::Voice, "SOLO VOZ"), (RecMode::Separate, "SEPARADOS")];
+        let modes = [(RecMode::Mix, tr("VOZ + PISTA", "VOICE + TRACK")), (RecMode::Voice, tr("SOLO VOZ", "VOICE ONLY")), (RecMode::Separate, tr("SEPARADOS", "SEPARATE"))];
         for (i, (m, t)) in modes.iter().enumerate() {
             let r = Rect::from_min_size(pos2(mx, cy - 34.0 + i as f32 * 23.0), vec2(116.0, 20.0));
             let tip = match m {
-                RecMode::Mix => "Un archivo con tu voz y la pista, como lo escuchás",
-                RecMode::Voice => "Un archivo sólo con tu voz procesada",
-                RecMode::Separate => "Dos archivos: voz y pista, para mezclarlos después",
+                RecMode::Mix => tr("Un archivo con tu voz y la pista, como lo escuchás", "One file with your voice and the track, as you hear it"),
+                RecMode::Voice => tr("Un archivo sólo con tu voz procesada", "One file with just your processed voice"),
+                RecMode::Separate => tr("Dos archivos: voz y pista, para mezclarlos después", "Two files, voice and track, to mix later"),
             };
             let accent = if recording { col::OFF } else { accent::REC };
             if pill(ui, r, self.rec_mode == *m, t, accent, Id::new(("recmode", i))).on_hover_text(tip).clicked() && !recording {
@@ -1201,7 +1204,7 @@ impl App {
             }
         }
         let fr = Rect::from_min_size(pos2(mx + 128.0, cy - 11.0), vec2(96.0, 22.0));
-        if pill(ui, fr, false, "CARPETA", accent::REC, Id::new("rec_folder"))
+        if pill(ui, fr, false, tr("CARPETA", "FOLDER"), accent::REC, Id::new("rec_folder"))
             .on_hover_text(recorder::folder().display().to_string())
             .clicked()
         {
@@ -1267,6 +1270,7 @@ impl eframe::App for App {
             folded,
             zoom: self.zoom,
             rec_mode: self.rec_mode,
+            lang: i18n::current().code().into(),
         });
     }
 }
@@ -1305,6 +1309,58 @@ fn wrap(s: &str, n: usize) -> Vec<String> {
     lines
 }
 
+/// Selector de idioma: banderas de Argentina (español) y Estados Unidos (inglés).
+/// `right_top` es la esquina superior derecha del par de banderas.
+fn lang_selector(ui: &mut Ui, right_top: Pos2) {
+    let (w, h, gap) = (26.0, 17.0, 7.0);
+    for (i, lang) in [i18n::Lang::Es, i18n::Lang::En].into_iter().enumerate() {
+        let x = right_top.x - 2.0 * w - gap + i as f32 * (w + gap);
+        let r = Rect::from_min_size(pos2(x, right_top.y), vec2(w, h));
+        let name = if lang == i18n::Lang::Es { "Español" } else { "English" };
+        let resp = ui.interact(r.expand(3.0), Id::new(("lang", i)), Sense::click()).on_hover_text(name);
+        let active = i18n::current() == lang;
+        let p = ui.painter();
+        if active {
+            p.rect_stroke(r.expand(2.5), 3.5, Stroke::new(1.5_f32, col::TEAL));
+        }
+        let alpha = if active { 1.0 } else if resp.hovered() { 0.8 } else { 0.38 };
+        draw_flag(p, r, lang, alpha);
+        if resp.clicked() && !active {
+            i18n::set(lang);
+        }
+    }
+}
+
+fn draw_flag(p: &Painter, r: Rect, lang: i18n::Lang, alpha: f32) {
+    let a = |c: Color32| c.gamma_multiply(alpha);
+    let band = |y0: f32, hh: f32, c: Color32| {
+        p.rect_filled(Rect::from_min_size(pos2(r.left(), y0), vec2(r.width(), hh)), 0.0, a(c));
+    };
+    match lang {
+        i18n::Lang::Es => {
+            // Argentina: celeste, blanco, celeste y el Sol de Mayo
+            let hh = r.height() / 3.0;
+            band(r.top(), hh, rgb(116, 172, 223));
+            band(r.top() + hh, hh, Color32::WHITE);
+            band(r.top() + 2.0 * hh, hh, rgb(116, 172, 223));
+            p.circle_filled(r.center(), hh * 0.42, a(rgb(246, 180, 14)));
+        }
+        i18n::Lang::En => {
+            // Estados Unidos: franjas rojas y blancas, cantón azul con estrellas
+            let hh = r.height() / 7.0;
+            for k in 0..7 {
+                band(r.top() + k as f32 * hh, hh, if k % 2 == 0 { rgb(178, 34, 52) } else { Color32::WHITE });
+            }
+            let canton = Rect::from_min_size(r.min, vec2(r.width() * 0.44, hh * 4.0));
+            p.rect_filled(canton, 0.0, a(rgb(60, 59, 110)));
+            for (cx, cy) in [(0.2, 0.25), (0.5, 0.25), (0.8, 0.25), (0.35, 0.55), (0.65, 0.55), (0.2, 0.83), (0.5, 0.83), (0.8, 0.83)] {
+                p.circle_filled(pos2(canton.left() + canton.width() * cx, canton.top() + canton.height() * cy), 0.6, a(Color32::WHITE));
+            }
+        }
+    }
+    p.rect_stroke(r, 1.0, Stroke::new(1.0_f32, Color32::from_black_alpha(150)));
+}
+
 fn mmss(secs: f64) -> String {
     let s = secs.max(0.0) as u64;
     format!("{:02}:{:02}", s / 60, s % 60)
@@ -1312,8 +1368,8 @@ fn mmss(secs: f64) -> String {
 
 fn fmt_semis(v: f32) -> String {
     match v.round() as i32 {
-        0 => "original".into(),
-        n => format!("{n:+} semit."),
+        0 => tr("original", "original").into(),
+        n => format!("{n:+} {}", tr("semit.", "st")),
     }
 }
 
@@ -1322,7 +1378,7 @@ fn fmt_speed(v: f32) -> String {
 }
 
 fn fmt_db_max(v: f32) -> String {
-    format!("máx {v:.0} dB")
+    format!("{} {v:.0} dB", tr("máx", "max"))
 }
 
 fn flat_button(t: &str, w: f32) -> egui::Button<'static> {
@@ -1333,10 +1389,10 @@ fn flat_button(t: &str, w: f32) -> egui::Button<'static> {
 
 fn device_combo(ui: &mut Ui, id: &str, width: f32, sel: &mut Option<String>, list: &[String]) -> bool {
     let mut changed = false;
-    let text = sel.clone().unwrap_or_else(|| "Predeterminado de Windows".into());
+    let text = sel.clone().unwrap_or_else(|| tr("Predeterminado de Windows", "Windows default").into());
     let chars = (width / 6.8) as usize;
     egui::ComboBox::new(id, "").width(width).selected_text(truncate(&text, chars)).show_ui(ui, |ui| {
-        if ui.selectable_label(sel.is_none(), "Predeterminado de Windows").clicked() {
+        if ui.selectable_label(sel.is_none(), tr("Predeterminado de Windows", "Windows default")).clicked() {
             *sel = None;
             changed = true;
         }
@@ -1353,7 +1409,7 @@ fn device_combo(ui: &mut Ui, id: &str, width: f32, sel: &mut Option<String>, lis
 /// Medidor de reducción de ganancia con escala y valor.
 fn gr_block(p: &Painter, at: Pos2, w: f32, gr: f32, accent: Color32, on: bool) {
     let (mx, cy) = (at.x, at.y);
-    p.text(pos2(mx, cy - 22.0), Align2::LEFT_CENTER, "REDUCCIÓN DE GANANCIA", FontId::proportional(9.5), col::TEXT_DIM);
+    p.text(pos2(mx, cy - 22.0), Align2::LEFT_CENTER, tr("REDUCCIÓN DE GANANCIA", "GAIN REDUCTION"), FontId::proportional(9.5), col::TEXT_DIM);
     gr_meter(p, Rect::from_min_size(pos2(mx, cy - 10.0), vec2(w, 9.0)), gr, if on { accent } else { col::OFF });
     for db in [0, 6, 12, 18, 24] {
         let x = mx + w * db as f32 / 24.0;
@@ -1389,7 +1445,8 @@ fn tuner_display(p: &Painter, rect: Rect, tr: &tuner::PitchTracker, view: f32, h
                 p.rect_filled(nb, 6.0, col::LED_GREEN.gamma_multiply(0.12));
                 p.rect_stroke(nb, 6.0, Stroke::new(1.5_f32, col::LED_GREEN.gamma_multiply(0.7)));
             }
-            let (name, letter, oct) = tuner::note_name(r.note);
+            let (sol, letter, oct) = tuner::note_name(r.note);
+            let (name, alt) = if i18n::english() { (letter, "") } else { (sol, letter) };
             let cy = nb.center().y - 8.0;
             let size = if name.len() > 3 { 26.0 } else { 32.0 };
             let g = p.layout_no_wrap(name.to_string(), FontId::proportional(size), color);
@@ -1397,7 +1454,13 @@ fn tuner_display(p: &Painter, rect: Rect, tr: &tuner::PitchTracker, view: f32, h
             let x0 = nb.center().x - gw / 2.0;
             p.galley(pos2(x0, cy - g.size().y / 2.0), g, color);
             p.text(pos2(x0 + gw - 10.0, cy + 8.0), Align2::LEFT_CENTER, format!("{oct}"), FontId::proportional(14.0), color);
-            let sub = if r.in_tune && r.live { "AFINADO".to_string() } else { format!("{letter}{oct}") };
+            let sub = if r.in_tune && r.live {
+                i18n::tr("AFINADO", "IN TUNE").to_string()
+            } else if alt.is_empty() {
+                String::new()
+            } else {
+                format!("{alt}{oct}")
+            };
             p.text(
                 pos2(nb.center().x, nb.bottom() - 12.0),
                 Align2::CENTER_CENTER,
@@ -1437,11 +1500,11 @@ fn tuner_display(p: &Painter, rect: Rect, tr: &tuner::PitchTracker, view: f32, h
         p.line_segment([pos2(x, bar_y + 6.0), pos2(x, bar_y - 18.0)], Stroke::new(8.0_f32, color.gamma_multiply(0.2)));
         p.line_segment([pos2(x, bar_y + 6.0), pos2(x, bar_y - 18.0)], Stroke::new(2.5_f32, color));
         let verdict = if r.cents < -5.0 {
-            "BAJO"
+            i18n::tr("BAJO", "FLAT")
         } else if r.cents > 5.0 {
-            "ALTO"
+            i18n::tr("ALTO", "SHARP")
         } else {
-            "JUSTO"
+            i18n::tr("JUSTO", "IN TUNE")
         };
         p.text(pos2(mr.left() + 8.0, mr.top() + 10.0), Align2::LEFT_CENTER, format!("{:+.0} ¢", r.cents.round() + 0.0).replace("+0 ", "0 ").replace("-0 ", "0 "), FontId::monospace(15.0), color);
         p.text(pos2(mr.right() - 8.0, mr.top() + 10.0), Align2::RIGHT_CENTER, verdict, FontId::proportional(11.0), color);
@@ -1474,7 +1537,8 @@ fn tuner_display(p: &Painter, rect: Rect, tr: &tuner::PitchTracker, view: f32, h
             gp.rect_filled(band, 0.0, Color32::from_black_alpha(50));
         }
         gp.line_segment([pos2(gr.left() + 30.0, y), pos2(gr.right(), y)], Stroke::new(1.0_f32, rgb(32, 40, 50)));
-        let (name, _, oct) = tuner::note_name(n);
+        let (sol, letter, oct) = tuner::note_name(n);
+        let name = if i18n::english() { letter } else { sol };
         gp.text(
             pos2(gr.left() + 5.0, y),
             Align2::LEFT_CENTER,
@@ -1524,7 +1588,7 @@ fn tuner_display(p: &Painter, rect: Rect, tr: &tuner::PitchTracker, view: f32, h
     if let Some(h) = hint {
         p.text(gr.center(), Align2::CENTER_CENTER, h, FontId::proportional(11.0), col::TEXT_FAINT);
     } else if tr.history.iter().all(|(_, m)| m.is_none()) {
-        p.text(gr.center(), Align2::CENTER_CENTER, "Cantá una nota sostenida…", FontId::proportional(11.0), col::TEXT_FAINT);
+        p.text(gr.center(), Align2::CENTER_CENTER, i18n::tr("Cantá una nota sostenida…", "Sing a sustained note…"), FontId::proportional(11.0), col::TEXT_FAINT);
     }
 }
 

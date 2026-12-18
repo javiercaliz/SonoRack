@@ -42,18 +42,19 @@ pub struct Recording {
 impl Recording {
     pub fn start(shared: Arc<Shared>, mode: RecMode, sample_rate: u32) -> Result<Self, String> {
         let dir = folder();
-        std::fs::create_dir_all(&dir).map_err(|e| format!("No se pudo crear la carpeta: {e}"))?;
-        let base = format!("Toma {}", timestamp());
+        std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", crate::i18n::tr("No se pudo crear la carpeta", "Could not create the folder")))?;
+        let base = format!("{} {}", crate::i18n::tr("Toma", "Take"), timestamp());
+        let voice = crate::i18n::tr("voz", "voice");
         let names: Vec<String> = match mode {
             RecMode::Mix => vec![format!("{base}.wav")],
-            RecMode::Voice => vec![format!("{base} (voz).wav")],
-            RecMode::Separate => vec![format!("{base} (voz).wav"), format!("{base} (pista).wav")],
+            RecMode::Voice => vec![format!("{base} ({}).wav", voice)],
+            RecMode::Separate => vec![format!("{base} ({}).wav", voice), format!("{base} ({}).wav", crate::i18n::tr("pista", "track"))],
         };
         let files: Vec<PathBuf> = names.iter().map(|n| dir.join(n)).collect();
         let spec = hound::WavSpec { channels: 2, sample_rate, bits_per_sample: 24, sample_format: hound::SampleFormat::Int };
         let mut writers: Vec<Writer> = Vec::new();
         for f in &files {
-            writers.push(hound::WavWriter::create(f, spec).map_err(|e| format!("No se pudo crear el archivo: {e}"))?);
+            writers.push(hound::WavWriter::create(f, spec).map_err(|e| format!("{}: {e}", crate::i18n::tr("No se pudo crear el archivo", "Could not create the file")))?);
         }
 
         // Descartar restos de una toma anterior y empezar.
@@ -87,7 +88,7 @@ impl Recording {
         self.shared.rec.on.store(false, Release);
         self.stop.store(true, Release);
         match self.thread.take() {
-            Some(t) => t.join().map_err(|_| "El grabador se detuvo inesperadamente".to_string())?,
+            Some(t) => t.join().map_err(|_| crate::i18n::tr("El grabador se detuvo inesperadamente", "The recorder stopped unexpectedly").to_string())?,
             None => Ok(()),
         }
     }
@@ -106,7 +107,7 @@ fn to24(x: f32) -> i32 {
 
 fn writer_loop(shared: Arc<Shared>, stop: Arc<AtomicBool>, mode: RecMode, mut writers: Vec<Writer>) -> Result<(), String> {
     let ring = &shared.rec.ring;
-    let err = |e: hound::Error| format!("Error al escribir: {e}");
+    let err = |e: hound::Error| format!("{}: {e}", crate::i18n::tr("Error al escribir", "Write error"));
     let mut stopping_since: Option<Instant> = None;
     loop {
         while ring.len() >= 4 {

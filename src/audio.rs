@@ -578,10 +578,15 @@ impl Engine {
         }
     }
 
+    /// Entrada y salida en modo exclusivo (la latencia más baja).
+    pub fn exclusive(&self) -> bool {
+        matches!(self, Engine::Low(e) if e.input.mode == crate::lowlat::Mode::Exclusive && e.output.mode == crate::lowlat::Mode::Exclusive)
+    }
+
     pub fn describe(&self) -> String {
         match self {
             Engine::Low(e) => e.describe(),
-            Engine::Compat(_) => "Compatible".into(),
+            Engine::Compat(_) => crate::i18n::tr("Compatible", "Compatibility").into(),
         }
     }
 }
@@ -599,14 +604,14 @@ impl CompatEngine {
         let in_dev = input
             .and_then(|n| host.input_devices().ok().and_then(|mut it| it.find(|d| by_name(d, n))))
             .or_else(|| host.default_input_device())
-            .ok_or("No se encontró ningún micrófono")?;
+            .ok_or(crate::i18n::tr("No se encontró ningún micrófono", "No microphone found"))?;
         let out_dev = output
             .and_then(|n| host.output_devices().ok().and_then(|mut it| it.find(|d| by_name(d, n))))
             .or_else(|| host.default_output_device())
-            .ok_or("No se encontró ninguna salida de audio")?;
+            .ok_or(crate::i18n::tr("No se encontró ninguna salida de audio", "No audio output found"))?;
 
-        let in_sc = in_dev.default_input_config().map_err(|e| format!("Micrófono: {e}"))?;
-        let out_sc = out_dev.default_output_config().map_err(|e| format!("Salida: {e}"))?;
+        let in_sc = in_dev.default_input_config().map_err(|e| format!("{}: {e}", crate::i18n::tr("Micrófono", "Microphone")))?;
+        let out_sc = out_dev.default_output_config().map_err(|e| format!("{}: {e}", crate::i18n::tr("Salida", "Output")))?;
         let (in_fmt, out_fmt) = (in_sc.sample_format(), out_sc.sample_format());
         let (in_cfg, out_cfg) = (in_sc.config(), out_sc.config());
         let in_rate = in_cfg.sample_rate.0 as f32;
@@ -629,7 +634,7 @@ impl CompatEngine {
                 _ => Err(BuildStreamError::StreamConfigNotSupported),
             }
         })
-        .map_err(|e| format!("Salida: {e}"))?;
+        .map_err(|e| format!("{}: {e}", crate::i18n::tr("Salida", "Output")))?;
 
         let input = with_fallback(&in_cfg, |c| match in_fmt {
             SampleFormat::F32 => build_input::<f32>(&in_dev, c, ring.clone(), shared.clone()),
@@ -638,10 +643,10 @@ impl CompatEngine {
             SampleFormat::U16 => build_input::<u16>(&in_dev, c, ring.clone(), shared.clone()),
             _ => Err(BuildStreamError::StreamConfigNotSupported),
         })
-        .map_err(|e| format!("Micrófono: {e}"))?;
+        .map_err(|e| format!("{}: {e}", crate::i18n::tr("Micrófono", "Microphone")))?;
 
-        output.play().map_err(|e| format!("Salida: {e}"))?;
-        input.play().map_err(|e| format!("Micrófono: {e}"))?;
+        output.play().map_err(|e| format!("{}: {e}", crate::i18n::tr("Salida", "Output")))?;
+        input.play().map_err(|e| format!("{}: {e}", crate::i18n::tr("Micrófono", "Microphone")))?;
         Ok(Self { _input: input, _output: output })
     }
 }

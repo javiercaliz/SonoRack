@@ -26,9 +26,9 @@ pub enum Mode {
 impl Mode {
     pub fn label(self) -> &'static str {
         match self {
-            Mode::Exclusive => "Exclusivo",
-            Mode::SharedLow => "Compartido rápido",
-            Mode::Shared => "Compartido",
+            Mode::Exclusive => crate::i18n::tr("Exclusivo", "Exclusive"),
+            Mode::SharedLow => crate::i18n::tr("Compartido rápido", "Fast shared"),
+            Mode::Shared => crate::i18n::tr("Compartido", "Shared"),
         }
     }
 }
@@ -247,7 +247,7 @@ fn capture_thread(
     let (client, info) = match open(Direction::Capture, name.as_deref(), exclusive, stereo_in) {
         Ok(v) => v,
         Err(e) => {
-            let _ = tx.send(Err(format!("Micrófono: {e}")));
+            let _ = tx.send(Err(format!("{}: {e}", crate::i18n::tr("Micrófono", "Microphone"))));
             return;
         }
     };
@@ -289,7 +289,7 @@ fn capture_thread(
     if let Err(e) = run() {
         eprintln!("Error de captura: {e}");
         shared.meters.error.store(true, Relaxed);
-        let _ = tx.send(Err(format!("Micrófono: {e}")));
+        let _ = tx.send(Err(format!("{}: {e}", crate::i18n::tr("Micrófono", "Microphone"))));
     }
 }
 
@@ -307,7 +307,7 @@ fn render_thread(
     let (client, info) = match open(Direction::Render, name.as_deref(), exclusive, false) {
         Ok(v) => v,
         Err(e) => {
-            let _ = tx.send(Err(format!("Salida: {e}")));
+            let _ = tx.send(Err(format!("{}: {e}", crate::i18n::tr("Salida", "Output"))));
             return;
         }
     };
@@ -372,7 +372,7 @@ fn render_thread(
     if let Err(e) = run() {
         eprintln!("Error de salida: {e}");
         shared.meters.error.store(true, Relaxed);
-        let _ = tx.send(Err(format!("Salida: {e}")));
+        let _ = tx.send(Err(format!("{}: {e}", crate::i18n::tr("Salida", "Output"))));
     }
 }
 
@@ -404,7 +404,7 @@ impl LowLatencyEngine {
                 let _ = th_in.join();
                 return Err(match other {
                     Ok(Err(e)) => e,
-                    _ => "El micrófono no respondió".into(),
+                    _ => crate::i18n::tr("El micrófono no respondió", "The microphone did not respond").into(),
                 });
             }
         };
@@ -425,7 +425,7 @@ impl LowLatencyEngine {
                 let _ = th_out.join();
                 return Err(match other {
                     Ok(Err(e)) => e,
-                    _ => "La salida de audio no respondió".into(),
+                    _ => crate::i18n::tr("La salida de audio no respondió", "The audio output did not respond").into(),
                 });
             }
         };
@@ -445,7 +445,7 @@ impl LowLatencyEngine {
         if i.mode == o.mode {
             i.mode.label().to_string()
         } else {
-            format!("Mic {} / Salida {}", i.mode.label(), o.mode.label())
+            format!("Mic {} / {} {}", i.mode.label(), crate::i18n::tr("Salida", "Output"), o.mode.label())
         }
     }
 }

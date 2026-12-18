@@ -211,7 +211,7 @@ pub fn rack_unit(
         if r.hovered() {
             ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
         }
-        if r.on_hover_text(if *f { "Desplegar" } else { "Plegar" }).clicked() {
+        if r.on_hover_text(if *f { crate::i18n::tr("Desplegar", "Expand") } else { crate::i18n::tr("Plegar", "Collapse") }).clicked() {
             *f = !*f;
         }
     }
@@ -421,7 +421,7 @@ impl<'a> Knob<'a> {
             FontId::monospace(10.0),
             if hot { accent } else { col::TEXT_FAINT },
         );
-        resp.on_hover_text_at_pointer("Arrastrá arriba/abajo · Shift: ajuste fino · Doble clic: valor inicial")
+        resp.on_hover_text_at_pointer(crate::i18n::tr("Arrastrá arriba/abajo · Shift: ajuste fino · Doble clic: valor inicial", "Drag up/down · Shift: fine adjust · Double-click: reset"))
     }
 }
 

@@ -67,7 +67,7 @@ impl TrackData {
 }
 
 pub fn load(path: &Path) -> Result<TrackData, String> {
-    let file = std::fs::File::open(path).map_err(|e| format!("No se pudo abrir: {e}"))?;
+    let file = std::fs::File::open(path).map_err(|e| format!("{}: {e}", crate::i18n::tr("No se pudo abrir", "Could not open")))?;
     let mss = MediaSourceStream::new(Box::new(file), Default::default());
     let mut hint = Hint::new();
     if let Some(ext) = path.extension().and_then(|e| e.to_str()) {
@@ -75,17 +75,17 @@ pub fn load(path: &Path) -> Result<TrackData, String> {
     }
     let probed = symphonia::default::get_probe()
         .format(&hint, mss, &FormatOptions::default(), &MetadataOptions::default())
-        .map_err(|_| "Formato de audio no reconocido".to_string())?;
+        .map_err(|_| crate::i18n::tr("Formato de audio no reconocido", "Unrecognized audio format").to_string())?;
     let mut format = probed.format;
 
     let (track_id, params) = {
-        let t = format.default_track().ok_or("El archivo no tiene audio")?;
+        let t = format.default_track().ok_or(crate::i18n::tr("El archivo no tiene audio", "The file has no audio"))?;
         (t.id, t.codec_params.clone())
     };
     let sample_rate = params.sample_rate.unwrap_or(44100);
     let mut decoder = symphonia::default::get_codecs()
         .make(&params, &DecoderOptions::default())
-        .map_err(|_| "Códec no soportado".to_string())?;
+        .map_err(|_| crate::i18n::tr("Códec no soportado", "Unsupported codec").to_string())?;
 
     let mut samples: Vec<f32> = Vec::new();
     loop {
@@ -93,7 +93,7 @@ pub fn load(path: &Path) -> Result<TrackData, String> {
             Ok(p) => p,
             Err(Error::IoError(e)) if e.kind() == std::io::ErrorKind::UnexpectedEof => break,
             Err(Error::ResetRequired) => break,
-            Err(e) => return Err(format!("Error leyendo el archivo: {e}")),
+            Err(e) => return Err(format!("{}: {e}", crate::i18n::tr("Error leyendo el archivo", "Error reading the file"))),
         };
         if packet.track_id() != track_id {
             continue;
@@ -112,11 +112,11 @@ pub fn load(path: &Path) -> Result<TrackData, String> {
                 }
             }
             Err(Error::DecodeError(_)) => continue,
-            Err(e) => return Err(format!("Error decodificando: {e}")),
+            Err(e) => return Err(format!("{}: {e}", crate::i18n::tr("Error decodificando", "Decoding error"))),
         }
     }
     if samples.is_empty() {
-        return Err("El archivo está vacío".into());
+        return Err(crate::i18n::tr("El archivo está vacío", "The file is empty").into());
     }
     let name = path
         .file_stem()

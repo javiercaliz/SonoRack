@@ -33,6 +33,8 @@ pub struct AppState {
     pub folded: Vec<String>,
     pub zoom: f32,
     pub rec_mode: RecMode,
+    /// "es" o "en"; vacío: el idioma de Windows.
+    pub lang: String,
 }
 
 impl Default for AppState {
@@ -44,6 +46,7 @@ impl Default for AppState {
             folded: Vec::new(),
             zoom: 1.0,
             rec_mode: RecMode::Mix,
+            lang: String::new(),
         }
     }
 }
@@ -97,13 +100,13 @@ struct PresetFile {
 pub fn export_presets(path: &std::path::Path, presets: &[Preset]) -> Result<(), String> {
     let file = PresetFile { app: "SonoRack".into(), version: 1, presets: presets.to_vec() };
     let text = serde_json::to_string_pretty(&file).map_err(|e| e.to_string())?;
-    std::fs::write(path, text).map_err(|e| format!("No se pudo guardar: {e}"))
+    std::fs::write(path, text).map_err(|e| format!("{}: {e}", crate::i18n::tr("No se pudo guardar", "Could not save")))
 }
 
 /// Lee un archivo de presets. Acepta el formato de exportación, una lista de presets
 /// (como `presets.json`) o un preset suelto.
 pub fn import_presets(path: &std::path::Path) -> Result<Vec<Preset>, String> {
-    let text = std::fs::read_to_string(path).map_err(|e| format!("No se pudo abrir: {e}"))?;
+    let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", crate::i18n::tr("No se pudo abrir", "Could not open")))?;
     let presets = if let Ok(f) = serde_json::from_str::<PresetFile>(&text) {
         f.presets
     } else if let Ok(v) = serde_json::from_str::<Vec<Preset>>(&text) {
@@ -111,11 +114,11 @@ pub fn import_presets(path: &std::path::Path) -> Result<Vec<Preset>, String> {
     } else if let Ok(p) = serde_json::from_str::<Preset>(&text) {
         vec![p]
     } else {
-        return Err("El archivo no es un preset de SonoRack".into());
+        return Err(crate::i18n::tr("El archivo no es un preset de SonoRack", "The file is not a SonoRack preset").into());
     };
     let presets: Vec<Preset> = presets.into_iter().filter(|p| !p.name.trim().is_empty()).collect();
     if presets.is_empty() {
-        return Err("El archivo no tiene presets".into());
+        return Err(crate::i18n::tr("El archivo no tiene presets", "The file has no presets").into());
     }
     Ok(presets)
 }

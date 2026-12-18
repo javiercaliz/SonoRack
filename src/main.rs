@@ -2,6 +2,7 @@
 
 mod audio;
 mod dsp;
+mod i18n;
 mod lowlat;
 mod params;
 mod recorder;

@@ -29,6 +29,7 @@ No necesita ASIO4ALL: usa **WASAPI**, que ya viene con Windows.
 4. Ajustá la **GANANCIA** para que el medidor IN quede en verde/amarillo cuando cantás fuerte.
 
 Perillas: arrastrá arriba/abajo (Shift para ajuste fino), rueda del mouse, doble clic para volver al valor inicial.
+**Idioma**: las banderas arriba a la derecha cambian entre español e inglés (la primera vez usa el idioma de Windows).
 Cada efecto tiene su botón de power para activarlo o dejarlo en bypass. Clic en el nombre de una unidad para
 plegarla; **TAMAÑO** (fila de presets) achica o agranda toda la interfaz (también Ctrl + / Ctrl −).
 
