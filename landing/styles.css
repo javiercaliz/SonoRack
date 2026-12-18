@@ -57,9 +57,27 @@ code {
 .topbar nav a { color: var(--dim); text-decoration: none; font-size: 15px; }
 .topbar nav a:hover { color: var(--text); }
 .topbar nav .nav-cafe {
+  white-space: nowrap;
   color: var(--text); border: 1px solid #4a5160; border-radius: 999px; padding: 4px 14px;
 }
 .topbar nav .nav-cafe:hover { border-color: var(--amber); color: var(--amber); }
+
+/* selector de idioma: banderas */
+.lang {
+  display: flex; gap: 4px; padding: 3px;
+  border: 1px solid #353b46; border-radius: 999px; background: #1a1c21;
+}
+.lang button {
+  display: grid; place-items: center;
+  width: 34px; height: 26px; padding: 0;
+  border: 0; border-radius: 999px; background: transparent; cursor: pointer;
+  opacity: .45; filter: grayscale(.6);
+  transition: opacity .12s ease, filter .12s ease, background .12s ease;
+}
+.lang button svg { width: 22px; height: 15px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+.lang button:hover { opacity: .85; filter: none; }
+.lang button.active { opacity: 1; filter: none; background: #2c313a; box-shadow: 0 0 0 1px #46e2d2 inset; }
+.lang button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 
 /* ---------------------------------------------------------------- botones */
 .btn {
@@ -274,6 +292,10 @@ footer a { color: var(--dim); }
 /* ---------------------------------------------------------------- pantallas chicas */
 @media (max-width: 760px) {
   .topbar nav a:not(.nav-cafe) { display: none; }
+  .topbar { padding: 8px 12px; }
+  .topbar nav { gap: 8px; }
+  .topbar nav .nav-cafe { white-space: nowrap; padding: 4px 10px; font-size: 14px; }
+  .lang button { width: 30px; }
   .unit { padding: 0 18px; }
   .unit::before, .unit::after { width: 10px; background: linear-gradient(90deg, #767b85, #cfd3da 50%, #6c717b); }
   .support-card { grid-template-columns: 1fr; text-align: center; justify-items: center; }

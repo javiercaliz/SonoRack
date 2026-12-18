@@ -9,14 +9,20 @@ En `index.html`, arriba de todo, completá el bloque de configuración:
 ```js
 const SONORACK = {
   github: "javiercaliz/SonoRack",   // usuario/repositorio de GitHub
-  cafecito: "",                    // tu usuario de cafecito.app (vacío: sin botones)
+  cafecito: "javicaliz",           // tu usuario de cafecito.app (vacío: sin botones)
   exe: "SonoRack.exe",             // nombre del archivo que subís en cada versión
   version: "0.1.0",
-  size: "8 MB",
+  size: "8.7 MB",
 };
 ```
 
 Todos los botones de descarga, GitHub y Cafecito se arman solos con esos datos.
+
+## Idiomas
+
+La página está en español (escrito en `index.html`) e inglés (`i18n.js`). Cada texto traducible lleva
+`data-i18n="clave"` y su versión en inglés va en `i18n.js` con la misma clave. El idioma se elige por el
+del navegador, se cambia con las banderas (y se recuerda) o se fuerza con `?lang=en` / `?lang=es`.
 
 ## Cómo funciona la descarga directa
 
